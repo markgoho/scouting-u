@@ -134,15 +134,16 @@ const LIFE_3_ORPHAN_MARKER: KnownMarkerPatch = {
 };
 
 // Scout and Star both cite the internet-access waiver as a bare digit
-// ("...videos</i>.1 (See...") instead of <sup>1</sup>. Scout's footer
+// ("...videos</i>.1 (See...") instead of <sup>N</sup>. Scout's footer
 // defines note 1 with the matching text, so that one links cleanly below.
-// Star's footer has no note "1" -- only 6, 7, 8 -- so there's nothing to
-// link to; stripped instead.
-const STAR_6B_ORPHAN_MARKER: KnownMarkerPatch = {
+// Star's footer has no note "1": the printed handbook (current edition)
+// shows Star 6b citing footnote 7, the internet-access waiver, so the API's
+// "1" is a copy-paste leftover from Scout 6b and is relinked to note 7.
+const STAR_6B_BARE_MARKER: KnownMarkerPatch = {
   rankSlug: "star",
   path: "6.b",
   broken: "videos</a></i>.1 (See",
-  fixed: "videos</a></i>. (See",
+  fixed: 'videos</a></i>.<sup><a href="#fn-7">7</a></sup> (See',
 };
 const SCOUT_6B_BARE_MARKER: KnownMarkerPatch = {
   rankSlug: "scout",
@@ -152,7 +153,7 @@ const SCOUT_6B_BARE_MARKER: KnownMarkerPatch = {
 };
 const KNOWN_MARKER_PATCHES: KnownMarkerPatch[] = [
   LIFE_3_ORPHAN_MARKER,
-  STAR_6B_ORPHAN_MARKER,
+  STAR_6B_BARE_MARKER,
   SCOUT_6B_BARE_MARKER,
 ];
 const appliedMarkerPatchCounts = new Map<string, number>();
@@ -161,9 +162,6 @@ const appliedMarkerPatchCounts = new Map<string, number>();
 // `footnotes` (the content is real) but excluded from the "every footnote
 // must be cited" check below.
 const KNOWN_UNCITED_FOOTNOTES: { rankSlug: string; marker: string }[] = [
-  // "Cyber Chip" note; Star has no Cyber Chip requirement, and the related
-  // requirement (6b, Personal Safety Awareness videos) cites nothing here.
-  { rankSlug: "star", marker: "7" },
   // Duplicated verbatim as requirement 8's own self-contained "*" footnote.
   { rankSlug: "life", marker: "10" },
 ];
