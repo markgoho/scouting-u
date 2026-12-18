@@ -299,7 +299,8 @@ if (!apiKey) {
   console.error("Error: GEMINI_API_KEY environment variable is required");
   process.exit(1);
 }
-const ai = new GoogleGenAI({ apiKey });
+// Preview image models are served only on v1beta; the SDK v3 default is v1.
+const ai = new GoogleGenAI({ apiKey, apiVersion: "v1beta" });
 
 function sleep(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms));

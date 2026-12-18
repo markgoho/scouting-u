@@ -11,7 +11,8 @@ if (!apiKey) {
   process.exit(1);
 }
 
-const ai = new GoogleGenAI({ apiKey });
+// Preview image models are served only on v1beta; the SDK v3 default is v1.
+const ai = new GoogleGenAI({ apiKey, apiVersion: "v1beta" });
 const IMAGE_MODEL = "gemini-3.1-flash-image-preview";
 const OUTPUT_DIR = path.resolve(import.meta.dir, "../hugo/static/img/diagrams");
 
