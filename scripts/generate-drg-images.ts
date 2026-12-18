@@ -43,7 +43,7 @@ interface DrgManifest {
   images: DrgImage[];
 }
 
-const IMAGE_MODEL = "gemini-3.1-flash-image-preview";
+const IMAGE_MODEL = "gemini-nano-banana-3";
 const DELAY_MS = 1500;
 const MAX_RETRIES = 3;
 
@@ -299,8 +299,7 @@ if (!apiKey) {
   console.error("Error: GEMINI_API_KEY environment variable is required");
   process.exit(1);
 }
-// Preview image models are served only on v1beta; the SDK v3 default is v1.
-const ai = new GoogleGenAI({ apiKey, apiVersion: "v1beta" });
+const ai = new GoogleGenAI({ apiKey });
 
 function sleep(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms));
