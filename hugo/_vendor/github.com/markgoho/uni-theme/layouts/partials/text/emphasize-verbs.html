@@ -1,0 +1,56 @@
+{{/* text/emphasize-verbs.html
+
+  Wraps the action verb that opens each sentence of rendered requirement
+  text ("Explain to your counselor... Show how to...") in
+  <strong class="req-verb">, so a reader scanning the page sees what
+  each requirement asks them to do. Styling lives in standard.css
+  (.req-verb): bold at rest, --verb-accent on the hovered/focused row.
+
+  Runs on RENDERED html, after markdownify, never on source: the raw
+  text still feeds req-text.html's lead-sentence check, the .md/llms
+  outputs and copy-text, which must stay verbatim.
+
+  A sentence "start" is the start of the text, an opening <p>/<li>, or a
+  sentence end (. ! ? : ;, optionally followed by a closing quote or
+  paren). Three rules, each matching only a word on the curated list:
+  1. the capitalized verb opening a sentence ("Explain ...");
+  2. the first verb after a sentence-opening lead-in clause or adverb
+     ("With permission, watch ...", "Briefly explain ...");
+  3. a verb joined by and/or/then/comma AND followed by an object word
+     ("... or read a book", ", and explain how"). The object guard is
+     what keeps nouns out ("safety and use of", "a test of").
+  Everything else is left alone. bun run audit:req-verbs (mbu) lists
+  requirements left with no verb, to grow the list from.
+
+  The list was curated from every sentence-initial word across the MBU
+  requirement set. Left out on purpose: "Do" (mostly the "Do the
+  following:" boilerplate, which would bold the noise, not the task),
+  and words that open sentences as nouns as often as verbs (Note, Point,
+  Fire, Water, Plant, Fish, Camp, Trail, Signs, ...).
+
+  Params (dict):
+    html - safe HTML: text/render.html's output, or an escaped plain
+           string (a promoted verbatim heading)
+
+  Returns: safe HTML.
+*/}}
+{{ $verbs := partial "text/action-verbs.html" . }}
+{{ $leadins := "Using|With|In|Under|While|To|For|After|Before|If|On|At|When|From|By|Following|Based|Working|As|During|Starting|Upon|Without|Through|Within|Over|Given" }}
+{{ $adverbs := "Either|Briefly|Safely|Properly|Successfully|Correctly|Carefully|Then|Also|Again|Accurately|Neatly|Clearly" }}
+{{ $objects := "a|an|the|your|his|her|their|its|how|what|why|when|where|which|who|whether|at|one|two|three|four|five|six|several|some|each|any|all|it|them|this|these|that|those|about|up|out|to|with" }}
+{{ $lower := slice }}
+{{ range $verbs }}{{ $lower = $lower | append (lower .) }}{{ end }}
+{{ $V := delimit $verbs "|" }}
+{{ $v := delimit $lower "|" }}
+{{ $start := `(^|<(?:p|li)>|[.!?:;](?:&#?[a-z0-9]+;|["'”’)])?\s+)` }}
+{{ $wrap := `${1}<strong class="req-verb">${2}</strong>` }}
+
+{{ $html := string .html }}
+{{/* 1. Sentence-initial verb. */}}
+{{ $html = replaceRE (printf `%s(%s)\b` $start $V) $wrap $html }}
+{{/* 2. Lead-in clause or adverb, then the verb. Group 1 is
+  start + lead-in ($start nests as group 2), the verb is group 3. */}}
+{{ $html = replaceRE (printf `(%s(?:(?:%s)\b[^.!?:;<]*?,\s+(?:(?i:%s)\s+)?|(?:%s)\s+))(%s)\b` $start $leadins $adverbs $adverbs $v) `${1}<strong class="req-verb">${3}</strong>` $html }}
+{{/* 3. Joined verb with an object right after it. */}}
+{{ $html = replaceRE (printf `(,\s+(?:and\s+|or\s+|then\s+)?|\s(?:and|or|then)\s+)(%s)(\s+(?:%s)\b)` $v $objects) `${1}<strong class="req-verb">${2}</strong>${3}` $html }}
+{{ return safeHTML $html }}

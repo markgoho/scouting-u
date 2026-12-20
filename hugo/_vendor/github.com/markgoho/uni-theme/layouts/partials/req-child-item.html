@@ -95,7 +95,7 @@
           id="{{ $node.path }}"
           class="req-child__title{{ if or $heading.hidden $hideChildTitles }} visually-hidden{{ end }}{{ if $suppressText }} req-child__title--verbatim{{ end }}"
           style="view-transition-name: req-title-{{ $key }}"
-          >{{ $displayTitle }}</h4
+          >{{ if $suppressText }}{{ partial "text/emphasize-verbs.html" (dict "html" (htmlEscape $displayTitle)) }}{{ else }}{{ $displayTitle }}{{ end }}</h4
         >
         {{ partial "req-pill.html" $node.pill }}
       </div>

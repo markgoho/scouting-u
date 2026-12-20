@@ -57,7 +57,7 @@
             id="{{ $node.path }}"
             class="{{ $titleClasses }}"
             style="view-transition-name: req-title-{{ $key }}"
-            >{{ $displayTitle }}</h3>
+            >{{ if $heading.promoted }}{{ partial "text/emphasize-verbs.html" (dict "html" (htmlEscape $displayTitle)) }}{{ else }}{{ $displayTitle }}{{ end }}</h3>
           {{ partial "req-pill.html" $node.pill }}
         </div>
       </div>
