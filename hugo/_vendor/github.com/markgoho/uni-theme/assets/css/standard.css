@@ -136,6 +136,9 @@
 
   --page-max: 77.5rem;
   --read-max: 46rem;
+  /* Line length for running text: 60-70 characters. A cap on lines of
+     text, never on the box that holds them. */
+  --measure: 65ch;
   --page-gutter: 1.5rem;
 }
 
@@ -2022,7 +2025,15 @@ html.theme-v2:has(.page-search) .navbar__search {
 }
 
 .theme-v2 .req-page--prose .req-content {
+  max-inline-size: none;
   overflow-wrap: break-word;
+}
+
+/* The tile runs the page width; its lines of text keep the measure.
+   Lists with a class are a shortcode's grid, not running text. */
+.theme-v2 .req-page--prose .req-content :is(p, blockquote),
+.theme-v2 .req-page--prose .req-content > :is(ul, ol, dl):not([class]) {
+  max-inline-size: var(--measure);
 }
 
 /* A heading that opens the tile needs no space above it (guides too). */
