@@ -3063,12 +3063,7 @@ html.theme-v2 .search__more:focus-visible {
 }
 
 /* Guide pages: where this page sits, with Previous / Next. */
-.theme-v2 .req-footer-nav {
-  flex-wrap: wrap;
-}
-
 .theme-v2 .req-footer-nav__count {
-  flex-basis: 100%;
   margin: 0;
   color: var(--on-surface-muted);
   font-size: 0.9375rem;
