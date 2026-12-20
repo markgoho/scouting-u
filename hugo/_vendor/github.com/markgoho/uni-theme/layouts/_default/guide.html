@@ -95,6 +95,16 @@
       <article class="req-content">
         {{ .Content }}
 
+        {{/* The last page leads back to the start instead of stopping
+          (DESIGN.md, "the way on"). */}}
+        {{ $nextUrl := $navData.next }}
+        {{ $nextTitle := $navData.next_title }}
+        {{ $nextLabel := "Next" }}
+        {{ if and (not $nextUrl) (not .IsSection) }}
+          {{ with index $guideNav 0 }}{{ with index .items 0 }}
+            {{ $nextUrl = .url }}{{ $nextTitle = .page_title | default .title }}{{ $nextLabel = "Back to the start" }}
+          {{ end }}{{ end }}
+        {{ end }}
         <nav class="req-footer-nav" aria-label="Guide pagination">
           {{ if and (not .IsSection) $pageIndex }}<p class="req-footer-nav__count">Page {{ $pageIndex }} of {{ $pageCount }}</p>{{ end }}
           {{ with $navData.prev }}
@@ -106,12 +116,12 @@
             </a>
           {{ end }}
 
-          {{ with $navData.next }}
+          {{ with $nextUrl }}
             <a
               href="{{ . }}"
               class="req-footer-nav__link req-footer-nav__link--next">
-              <span class="req-footer-nav__label">Next</span>
-              <span class="req-footer-nav__title">{{ $navData.next_title | default "Next Page" }}</span>
+              <span class="req-footer-nav__label">{{ $nextLabel }}</span>
+              <span class="req-footer-nav__title">{{ $nextTitle | default "Next Page" }}</span>
             </a>
           {{ end }}
         </nav>
@@ -125,7 +135,7 @@
              here. Mirrors the same trim req-rail.ts applies when the JS
              scroll-sync takes over on multi-requirement pages, so both
              the pre-JS SSR state and the post-scroll state agree. */}}
-        {{ $railHTML := cond (eq .text_format "html") (.text | safeHTML) (.text | markdownify) }}
+        {{ $railHTML := partial "text/emphasize-verbs.html" (dict "html" (partial "text/render.html" (dict "text" .text "text_format" (.text_format | default "markdown")))) }}
         {{ $railHTML = replaceRE `(?s)<ul[^>]*>.*?</ul>` "" $railHTML }}
         {{ $railHTML = replaceRE `(?s)<ol[^>]*>.*?</ol>` "" $railHTML }}
         <aside class="req-rail" aria-hidden="true" tabindex="-1">

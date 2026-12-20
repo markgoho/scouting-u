@@ -52,7 +52,7 @@
     <span class="req-requirement__number">{{ . }}.</span>
   {{ end }}
   <div class="req-requirement__text" {{ with $reqKey }}style="view-transition-name: req-text-{{ . }}"{{ end }}>
-    {{ if eq $textFormat "html" }}{{ $text | safeHTML }}{{ else }}{{ $text | markdownify }}{{ end }}
+    {{ partial "text/emphasize-verbs.html" (dict "html" (partial "text/render.html" (dict "text" $text "text_format" $textFormat))) }}
     {{ with $option }}<strong>{{ . }}</strong>{{ end }}
   </div>
 </div>
