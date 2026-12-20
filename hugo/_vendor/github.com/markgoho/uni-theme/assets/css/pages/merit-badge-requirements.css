@@ -1019,6 +1019,48 @@ html:not([data-js]) .req-child:has(.req-child:focus-within) {
   }
 }
 
+/* A visible heading with a pill: as flex items, a heading long enough to
+   wrap took the row's full width and pushed the pill onto a line of its
+   own under it (archery 5 f.1, "Using a recurve bow ... ONE of the
+   following:"). Set the heading inline instead, so the pill flows on
+   right after its last word, wrapping to the next line only when that
+   line is full -- the same place it sits after a short heading.
+   - The gap is the space between the two tags, widened by word-spacing
+     to --space-xs (font-size 0 makes the space itself zero-width). A
+     space collapses at a line break, so a wrapped pill starts flush
+     with the heading, where a margin would indent it.
+   - font-size and line-height 0 take the row's own strut out of the
+     line box, so a line is exactly as tall as the heading's own
+     line-height, as it was when the heading was a block. The heading
+     and the pill set their own font-size and line-height.
+   - vertical-align: middle on both centres the pill on the heading's
+     last line box, as flex centring did: with the row's font-size 0,
+     both midpoints sit on the row's baseline. */
+.req-card__title-row:has(> .req-pill):not(:has(> .visually-hidden)),
+.req-child__title-row:has(> .req-pill):not(:has(> .visually-hidden)) {
+  display: block;
+  font-size: 0;
+  line-height: 0;
+  word-spacing: var(--space-xs);
+
+  & > :is(.req-card__title, .req-child__title) {
+    display: inline;
+    vertical-align: middle;
+    word-spacing: normal;
+  }
+
+  & > .req-pill {
+    vertical-align: middle;
+    word-spacing: normal;
+  }
+}
+
+/* Outside theme-v2 the headings set no line-height of their own and
+   would inherit the row's 0. Zero specificity, so theme-v2's values win. */
+:where(.req-card__title-row, .req-child__title-row):where(:has(> .req-pill)) > :where(.req-card__title, .req-child__title) {
+  line-height: var(--line-height-relaxed);
+}
+
 .req-pill {
   display: inline-flex;
   align-items: center;

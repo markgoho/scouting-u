@@ -18,9 +18,12 @@
      ("With permission, watch ...", "Briefly explain ..."). The clause
      runs to its first comma, may hold an entity ("counselor&rsquo;s
      approval,") and may be followed by a parenthetical;
-  3. a verb joined by and/or/then/comma AND followed by an object word
-     ("... or read a book", ", and explain how"). The object guard is
-     what keeps nouns out ("safety and use of", "a test of").
+  3. a verb joined by and/or/then/comma (any case: BSA writes "OR")
+     AND followed by an object word ("... or read a book", ", and
+     explain how"). The object guard is what keeps nouns out ("safety
+     and use of", "a test of"). Two joins need no object: "; OR verb"
+     opens a new clause, and a verb joined straight onto a highlighted
+     verb continues its series ("Collect, mount, and label").
 
   Three lists (text/action-verbs.html, text/verb-phrases.html):
   - bare verbs (action-verbs.html), as above;
@@ -55,7 +58,7 @@
 {{ $phrases := partial "text/verb-phrases.html" . }}
 {{ $leadins := "Using|With|In|Under|While|To|For|After|Before|If|On|At|When|From|By|Following|Based|Working|As|During|Starting|Upon|Without|Through|Within|Over|Given|Since|Unless" }}
 {{ $adverbs := "Either|Briefly|Safely|Properly|Successfully|Correctly|Carefully|Then|Also|Again|Accurately|Neatly|Clearly" }}
-{{ $objects := "a|an|the|your|his|her|their|its|how|what|why|when|where|which|who|whether|at|one|two|three|four|five|six|several|some|each|any|all|it|them|this|these|that|those|about|up|out|to|with" }}
+{{ $objects := `a|an|the|your|his|her|their|its|how|what|why|when|where|which|who|whether|at|one|two|three|four|five|six|seven|eight|nine|ten|twelve|several|some|each|any|all|either|it|them|yourself|this|these|that|those|about|up|out|to|with` }}
 {{ $lower := slice }}
 {{ range $verbs }}{{ $lower = $lower | append (lower .) }}{{ end }}
 {{ $V := delimit $verbs "|" }}
@@ -74,7 +77,8 @@
   ("counselor&rsquo;s approval,") and be followed by a parenthetical
   ("Working in a group, (or individually ...) build"). */}}
 {{ $leadin := printf `(?:(?:%s)\b(?:[^.!?:;<&]|&#?[a-zA-Z0-9]+;)*?,\s+(?:\([^)<]*\)\s+)?(?:(?i:%s)\s+)?|(?:%s)\s+)` $leadins $adverbs $adverbs }}
-{{ $join := `(,\s+(?:and\s+|or\s+|then\s+)?|\s(?:and|or|then)\s+)` }}
+{{/* The joiner may be BSA's uppercase AND/OR ("by voice; OR identify"). */}}
+{{ $join := `(,\s+(?:(?i:and|or|then)\s+)?|\s(?i:and|or|then)\s+)` }}
 {{ $wrap := `${1}<strong class="req-verb">${2}</strong>` }}
 
 {{ $html := string .html }}
@@ -87,6 +91,20 @@
   object right after it. */}}
 {{ $html = replaceRE (printf `%s(%s)\b` $join $p) $wrap $html }}
 {{ $html = replaceRE (printf `%s(%s)(\s+(?:%s)\b)` $join $v $objects) `${1}<strong class="req-verb">${2}</strong>${3}` $html }}
+{{/* 3a. After a semicolon, BSA's "; OR" / "; and" opens a new clause:
+  its verb needs no object ("Hatch an insect ...; OR hatch adults from
+  nymphs; OR keep larvae ..."). */}}
+{{ $html = replaceRE (printf `(;\s+(?i:and|or)\s+)(%s)\b` $v) $wrap $html }}
+{{/* 3b. A listed verb joined straight onto a highlighted one needs no
+  object: it is the next verb of a series ("Collect, mount, and label",
+  "Collect and identify either in the field", "Plan and participate
+  in"). Only a verb directly after a highlighted verb's </strong>
+  counts -- never a lone ", verb," between nouns. Matches cannot
+  overlap, so each pass extends a series by one verb. */}}
+{{ $series := printf `(<strong class="req-verb">[^<]+</strong>%s)(%s)\b` $join $v }}
+{{ range seq 4 }}
+  {{ $html = replaceRE $series `${1}<strong class="req-verb">${3}</strong>` $html }}
+{{ end }}
 {{/* 4. Guarded words, in the same three positions, only when the next
   word is one of the group's followers (kept outside the <strong>). */}}
 {{ range $phrases.guarded }}
