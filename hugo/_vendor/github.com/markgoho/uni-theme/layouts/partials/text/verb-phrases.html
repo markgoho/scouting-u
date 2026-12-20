@@ -38,6 +38,13 @@
               be      "Be sure/able/aware/prepared/active ...", never
                       "you can join or be a part of"
 
+  nouns   - fixed compound nouns that open with a bare verb ("Launch
+            lug", "Stop cut", "Stop action"). Whatever rule bolded the
+            verb, it is un-bolded when the rest of the compound follows.
+            For a verb that is a noun only in one or two fixed phrases,
+            this keeps its real uses ("Launch.", "Stop, pivot, and
+            return") that a guarded follower list would lose.
+
   Every entry was checked against each of its matches across the MBU
   and Scouting U requirement sets. Grow these from bun run
   audit:req-verbs (mbu), under the same rule: a bolded noun is worse
@@ -47,6 +54,7 @@
     phrasal - slice of strings
     guarded - slice of dicts: verbs (slice of strings), next (an RE2
               alternation of follower words, without word boundaries)
+    nouns   - slice of strings
 */}}
 {{ $det := `a|an|the|your|his|her|their|this|these|those` }}
 {{ $num := `\d+|one|two|three|four|five|six|seven|eight|nine|ten|twelve` }}
@@ -60,7 +68,7 @@
     (dict "next" $det "verbs" (slice
       "Call" "Capsize" "Chart" "Circle" "Coat" "Coil" "Contact" "Copy" "Direct" "Empty" "Exit" "Fly" "Implement" "Land" "Lay" "Light"
       "Log" "Map" "Mask" "Pack" "Pitch" "Print" "Program" "Pull" "Release" "Replay" "Rescue" "Resume" "Reverse" "Save"
-      "Stage" "Tan" "Time" "Turn" "Weather strip" "Weather" "Whip"
+      "Stage" "Tan" "Time" "Turn" "Walk" "Weather strip" "Weather" "Whip"
     ))
     (dict "next" (printf "%s|%s" $det $num) "verbs" (slice "Fire" "Plant" "Sound" "Tack"))
     (dict "next" (printf "%s|%s" $det $wh) "verbs" (slice "Note" "State"))
@@ -69,4 +77,5 @@
     (dict "next" `on` "verbs" (slice "Comment"))
     (dict "next" `sure|able|aware|prepared|active|physically|correctly|familiar` "verbs" (slice "Be"))
   )
+  "nouns" (slice "Launch lug" "Stop action" "Stop cut")
 }}

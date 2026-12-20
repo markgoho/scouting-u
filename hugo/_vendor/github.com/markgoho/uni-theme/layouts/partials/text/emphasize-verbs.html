@@ -34,7 +34,10 @@
     followers ("Plant 100 trees", "Do a headfirst surface dive", but
     never "Plant Conservation Organization Visit", "State Department",
     "Do the following:"). Followers stay outside the <strong>.
-  Everything else is left alone. bun run audit:req-verbs (mbu) lists
+  Two un-bolding passes run last: a fixed compound noun from
+  verb-phrases.html's nouns list ("Launch lug"), and any match glued to
+  a hyphen ("Push-ups", "Pull-ups": \b counts the hyphen as a word
+  boundary). Everything else is left alone. bun run audit:req-verbs (mbu) lists
   requirements left with no verb, to grow the lists from.
 
   The lists were curated from every sentence-initial word across the
@@ -99,4 +102,13 @@
   {{ $html = replaceRE (printf `(%s%s)(%s)%s` $start $leadin $g $next) `${1}<strong class="req-verb">${3}</strong>${4}` $html }}
   {{ $html = replaceRE (printf `%s(%s)%s` $join $g $next) `${1}<strong class="req-verb">${2}</strong>${3}` $html }}
 {{ end }}
+{{/* 5. Un-bold what turned out to be a noun: a listed compound, or a
+  word continued by a hyphen. */}}
+{{ range $phrases.nouns }}
+  {{ $parts := split . " " }}
+  {{ $head := index $parts 0 }}
+  {{ $tail := delimit (after 1 $parts) `\s+` }}
+  {{ $html = replaceRE (printf `<strong class="req-verb">(%s|%s)</strong>(\s+%s\b)` $head (lower $head) $tail) `${1}${2}` $html }}
+{{ end }}
+{{ $html = replaceRE `<strong class="req-verb">([^<]+)</strong>-` `${1}-` $html }}
 {{ return safeHTML $html }}

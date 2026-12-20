@@ -83,7 +83,13 @@
   {{ $verbs := slice "do" }}
   {{ range partial "text/action-verbs.html" . }}{{ $verbs = $verbs | append (lower .) }}{{ end }}
   {{ $isVerb := in $verbs $firstWord }}
-  {{ $isOption := strings.HasPrefix $leadLower "option" }}
+  {{/* An option label ("Option A.", "Option E—Pull-Ups AND Push-Ups.")
+    is dropped because the heading or ring above already names the
+    option. A long option sentence with no curated title ("Option 2:
+    This imaginary situation: You're attending a new school ...") is
+    content, and its heading renders hidden: dropping it lost the
+    sentence from the page. */}}
+  {{ $isOption := and (strings.HasPrefix $leadLower "option") (or $title (le (len $words) 6)) }}
   {{ $isShortLabel := and (le (len $words) 4) (not $isVerb) }}
 
   {{ $rest := strings.TrimSpace (strings.TrimPrefix $lead $text) }}

@@ -1,25 +1,23 @@
 {{/* req-child-item.html
 
-  Renders one non-top-level requirement inside the rail/chips/options
+  Renders one non-top-level requirement inside the rail/options
   variant its parent chose (see req-children.html), and recurses back
   into req-children.html for its own children. No variant draws a border
   or a background -- card chrome lives only on the depth-1 panel (see
   req-card.html) -- so this nests to any depth without stacking boxes.
 
   See text/heading-for.html for how the heading renders when this node
-  has no curated title, EXCEPT for chips, which never promote: see the
-  comment on the chips branch below.
+  has no curated title.
 
   Params (dict):
   node    - a node dict; see CONTRACT.md's "Requirement-rendering
             behavior" section. node.text_format ("markdown" | "html",
             default "markdown") is resolved once here and threads
-            through to text/heading-for.html, req-text.html, and
-            text/render.html (chips variant, below). node.list is only
-            rendered on the rail/options branch, via req-text.html --
-            chips has no field for it (see CONTRACT.md).
-  variant - "rail" | "chips" | "options", the variant this item renders
-            inside (chosen by the parent that called req-children.html).
+            through to text/heading-for.html and req-text.html.
+            node.list renders via req-text.html.
+  variant - "rail" | "options", the variant this item renders inside
+            (chosen by the parent that called req-children.html, which
+            rejects any other value).
 
   site.Params.theme.hideReqChildTitles (bool, default false) forces every
   child heading below into the visually-hidden shape regardless of what
@@ -48,78 +46,54 @@
   data-anchor="{{ $node.path }}"
   data-content-name="{{ $node.content_name }}"
   {{ with $node.guide_href }}data-guide="{{ . }}"{{ end }}>
-  {{ if eq $variant "chips" }}
-    {{ if $node.list }}
-      {{ errorf "req-child-item.html: node %q sets list on a chips-variant child, which has no field for it -- chips render inline inside their <li>, with no block-level element a list could nest inside" $node.path }}
+  {{ if eq $variant "options" }}
+    {{ if $node.ring | default true }}
+      <span
+        class="req-child__ring"
+        aria-hidden="true"
+        data-pagefind-ignore
+        {{ if $node.transition_num }}style="view-transition-name: req-num-{{ $key }}"{{ end }}
+        >{{ $node.marker }}</span>
     {{ end }}
-    {{/* Chips never promote -- a chip is already a short, single-
-      sentence label by construction, exactly the condition that
-      triggers promotion elsewhere, but a chip has no body wrapper: its
-      marker and text sit directly under the <li> (deep-link.ts's
-      requirementText() has a dedicated no-body-wrapper fallback for
-      this), and the chips CSS forces the text's own <p> inline. Always
-      the hidden-heading shape, regardless of what text/heading-for.html
-      returned. */}}
-    <h4 id="{{ $node.path }}" class="visually-hidden">{{ $displayTitle }}</h4>
+  {{ else }}
     <span
       class="req-child__marker"
       data-pagefind-ignore
       {{ if $node.transition_num }}style="view-transition-name: req-num-{{ $key }}"{{ end }}
       >{{ $node.marker }}</span>
-    <span
-      class="req-child__text"
-      style="view-transition-name: req-text-{{ $node.text_transition_key | default $key }}"
-      >{{ partial "text/render.html" (dict "text" $node.text "text_format" $textFormat) }}</span>
-  {{ else }}
-    {{ if eq $variant "options" }}
-      {{ if $node.ring | default true }}
-        <span
-          class="req-child__ring"
-          aria-hidden="true"
-          data-pagefind-ignore
-          {{ if $node.transition_num }}style="view-transition-name: req-num-{{ $key }}"{{ end }}
-          >{{ $node.marker }}</span>
-      {{ end }}
-    {{ else }}
-      <span
-        class="req-child__marker"
-        data-pagefind-ignore
-        {{ if $node.transition_num }}style="view-transition-name: req-num-{{ $key }}"{{ end }}
-        >{{ $node.marker }}</span>
+  {{ end }}
+
+  {{ $suppressText := and $heading.promoted (not $hideChildTitles) }}
+  <div class="req-child__body">
+    <div class="req-child__title-row">
+      <h4
+        id="{{ $node.path }}"
+        class="req-child__title{{ if or $heading.hidden $hideChildTitles }} visually-hidden{{ end }}{{ if $suppressText }} req-child__title--verbatim{{ end }}"
+        style="view-transition-name: req-title-{{ $key }}"
+        >{{ if $suppressText }}{{ partial "text/emphasize-verbs.html" (dict "html" (htmlEscape $displayTitle)) }}{{ else }}{{ $displayTitle }}{{ end }}</h4
+      >
+      {{ partial "req-pill.html" $node.pill }}
+    </div>
+
+    {{ if or (and $node.text (not $suppressText)) $node.list }}
+      {{ $bodyText := cond $suppressText "" $node.text }}
+      {{ partial "req-text.html" (dict "text" $bodyText "class" "req-child__text" "title" $node.title "text_format" $textFormat "list" $node.list "transition_key" ($node.text_transition_key | default $key)) }}
     {{ end }}
 
-    {{ $suppressText := and $heading.promoted (not $hideChildTitles) }}
-    <div class="req-child__body">
-      <div class="req-child__title-row">
-        <h4
-          id="{{ $node.path }}"
-          class="req-child__title{{ if or $heading.hidden $hideChildTitles }} visually-hidden{{ end }}{{ if $suppressText }} req-child__title--verbatim{{ end }}"
-          style="view-transition-name: req-title-{{ $key }}"
-          >{{ if $suppressText }}{{ partial "text/emphasize-verbs.html" (dict "html" (htmlEscape $displayTitle)) }}{{ else }}{{ $displayTitle }}{{ end }}</h4
-        >
-        {{ partial "req-pill.html" $node.pill }}
+    {{ with $node.children }}
+      {{ partial "req-children.html" (dict "children" . "variant" ($node.variant | default "rail")) }}
+    {{ end }}
+
+    {{ if $node.resources }}
+      <div class="resources">
+        <strong>Resources:</strong>
+        <ul>
+          {{ range $node.resources }}
+            <li><a href="{{ .url }}" target="_blank">{{ .title }}</a></li>
+          {{ end }}
+        </ul>
       </div>
+    {{ end }}
 
-      {{ if or (and $node.text (not $suppressText)) $node.list }}
-        {{ $bodyText := cond $suppressText "" $node.text }}
-        {{ partial "req-text.html" (dict "text" $bodyText "class" "req-child__text" "title" $node.title "text_format" $textFormat "list" $node.list "transition_key" ($node.text_transition_key | default $key)) }}
-      {{ end }}
-
-      {{ with $node.children }}
-        {{ partial "req-children.html" (dict "children" . "variant" ($node.variant | default "rail")) }}
-      {{ end }}
-
-      {{ if $node.resources }}
-        <div class="resources">
-          <strong>Resources:</strong>
-          <ul>
-            {{ range $node.resources }}
-              <li><a href="{{ .url }}" target="_blank">{{ .title }}</a></li>
-            {{ end }}
-          </ul>
-        </div>
-      {{ end }}
-
-    </div>
-  {{ end }}
+  </div>
 </li>
