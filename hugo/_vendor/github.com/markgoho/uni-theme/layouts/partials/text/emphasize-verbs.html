@@ -12,21 +12,35 @@
 
   A sentence "start" is the start of the text, an opening <p>/<li>, or a
   sentence end (. ! ? : ;, optionally followed by a closing quote or
-  paren). Three rules, each matching only a word on the curated list:
+  paren). Three positions, each matching only a word on a curated list:
   1. the capitalized verb opening a sentence ("Explain ...");
   2. the first verb after a sentence-opening lead-in clause or adverb
-     ("With permission, watch ...", "Briefly explain ...");
+     ("With permission, watch ...", "Briefly explain ..."). The clause
+     runs to its first comma, may hold an entity ("counselor&rsquo;s
+     approval,") and may be followed by a parenthetical;
   3. a verb joined by and/or/then/comma AND followed by an object word
      ("... or read a book", ", and explain how"). The object guard is
      what keeps nouns out ("safety and use of", "a test of").
-  Everything else is left alone. bun run audit:req-verbs (mbu) lists
-  requirements left with no verb, to grow the list from.
 
-  The list was curated from every sentence-initial word across the MBU
-  requirement set. Left out on purpose: "Do" (mostly the "Do the
-  following:" boilerplate, which would bold the noise, not the task),
-  and words that open sentences as nouns as often as verbs (Note, Point,
-  Fire, Water, Plant, Fish, Camp, Trail, Signs, ...).
+  Three lists (text/action-verbs.html, text/verb-phrases.html):
+  - bare verbs (action-verbs.html), as above;
+  - phrasal verbs ("Keep track", "Find out", "Set up", "Point out"): the
+    whole phrase goes inside one <strong>, it is tried before its bare
+    verb, and in position 3 the particle stands in for the object guard
+    ("and find out how");
+  - guarded words, which open sentences as nouns as often as verbs
+    (Plant, State, Fire, Turn, Note, Do, ...): bolded in any of the
+    three positions only when the next word is one of the group's
+    followers ("Plant 100 trees", "Do a headfirst surface dive", but
+    never "Plant Conservation Organization Visit", "State Department",
+    "Do the following:"). Followers stay outside the <strong>.
+  Everything else is left alone. bun run audit:req-verbs (mbu) lists
+  requirements left with no verb, to grow the lists from.
+
+  The lists were curated from every sentence-initial word across the
+  MBU and Scouting U requirement sets. Left out on purpose: words that
+  open sentences as nouns with no follower that tells them apart
+  (Water, Fish, Camp, Trail, Signs, Store, Model, ...).
 
   Params (dict):
     html - safe HTML: text/render.html's output, or an escaped plain
@@ -35,22 +49,54 @@
   Returns: safe HTML.
 */}}
 {{ $verbs := partial "text/action-verbs.html" . }}
-{{ $leadins := "Using|With|In|Under|While|To|For|After|Before|If|On|At|When|From|By|Following|Based|Working|As|During|Starting|Upon|Without|Through|Within|Over|Given" }}
+{{ $phrases := partial "text/verb-phrases.html" . }}
+{{ $leadins := "Using|With|In|Under|While|To|For|After|Before|If|On|At|When|From|By|Following|Based|Working|As|During|Starting|Upon|Without|Through|Within|Over|Given|Since|Unless" }}
 {{ $adverbs := "Either|Briefly|Safely|Properly|Successfully|Correctly|Carefully|Then|Also|Again|Accurately|Neatly|Clearly" }}
 {{ $objects := "a|an|the|your|his|her|their|its|how|what|why|when|where|which|who|whether|at|one|two|three|four|five|six|several|some|each|any|all|it|them|this|these|that|those|about|up|out|to|with" }}
 {{ $lower := slice }}
 {{ range $verbs }}{{ $lower = $lower | append (lower .) }}{{ end }}
 {{ $V := delimit $verbs "|" }}
 {{ $v := delimit $lower "|" }}
+{{/* Multi-word entries match any whitespace between their words. */}}
+{{ $P := slice }}{{ $p := slice }}
+{{ range $phrases.phrasal }}
+  {{ $P = $P | append (replace . " " `\s+`) }}
+  {{ $p = $p | append (replace (lower .) " " `\s+`) }}
+{{ end }}
+{{ $P = delimit $P "|" }}
+{{ $p = delimit $p "|" }}
+
 {{ $start := `(^|<(?:p|li)>|[.!?:;](?:&#?[a-z0-9]+;|["'”’)])?\s+)` }}
+{{/* A lead-in clause runs to its first comma; it may hold an entity
+  ("counselor&rsquo;s approval,") and be followed by a parenthetical
+  ("Working in a group, (or individually ...) build"). */}}
+{{ $leadin := printf `(?:(?:%s)\b(?:[^.!?:;<&]|&#?[a-zA-Z0-9]+;)*?,\s+(?:\([^)<]*\)\s+)?(?:(?i:%s)\s+)?|(?:%s)\s+)` $leadins $adverbs $adverbs }}
+{{ $join := `(,\s+(?:and\s+|or\s+|then\s+)?|\s(?:and|or|then)\s+)` }}
 {{ $wrap := `${1}<strong class="req-verb">${2}</strong>` }}
 
 {{ $html := string .html }}
-{{/* 1. Sentence-initial verb. */}}
-{{ $html = replaceRE (printf `%s(%s)\b` $start $V) $wrap $html }}
+{{/* 1. Sentence-initial verb; a phrasal verb wins over its bare verb. */}}
+{{ $html = replaceRE (printf `%s(%s|%s)\b` $start $P $V) $wrap $html }}
 {{/* 2. Lead-in clause or adverb, then the verb. Group 1 is
   start + lead-in ($start nests as group 2), the verb is group 3. */}}
-{{ $html = replaceRE (printf `(%s(?:(?:%s)\b[^.!?:;<]*?,\s+(?:(?i:%s)\s+)?|(?:%s)\s+))(%s)\b` $start $leadins $adverbs $adverbs $v) `${1}<strong class="req-verb">${3}</strong>` $html }}
-{{/* 3. Joined verb with an object right after it. */}}
-{{ $html = replaceRE (printf `(,\s+(?:and\s+|or\s+|then\s+)?|\s(?:and|or|then)\s+)(%s)(\s+(?:%s)\b)` $v $objects) `${1}<strong class="req-verb">${2}</strong>${3}` $html }}
+{{ $html = replaceRE (printf `(%s%s)(%s|%s)\b` $start $leadin $p $v) `${1}<strong class="req-verb">${3}</strong>` $html }}
+{{/* 3. Joined verb: a phrasal verb as is, a bare verb only with an
+  object right after it. */}}
+{{ $html = replaceRE (printf `%s(%s)\b` $join $p) $wrap $html }}
+{{ $html = replaceRE (printf `%s(%s)(\s+(?:%s)\b)` $join $v $objects) `${1}<strong class="req-verb">${2}</strong>${3}` $html }}
+{{/* 4. Guarded words, in the same three positions, only when the next
+  word is one of the group's followers (kept outside the <strong>). */}}
+{{ range $phrases.guarded }}
+  {{ $G := slice }}{{ $g := slice }}
+  {{ range .verbs }}
+    {{ $G = $G | append (replace . " " `\s+`) }}
+    {{ $g = $g | append (replace (lower .) " " `\s+`) }}
+  {{ end }}
+  {{ $G = delimit $G "|" }}
+  {{ $g = delimit $g "|" }}
+  {{ $next := printf `(\s+(?:%s)\b)` .next }}
+  {{ $html = replaceRE (printf `%s(%s)%s` $start $G $next) `${1}<strong class="req-verb">${2}</strong>${3}` $html }}
+  {{ $html = replaceRE (printf `(%s%s)(%s)%s` $start $leadin $g $next) `${1}<strong class="req-verb">${3}</strong>${4}` $html }}
+  {{ $html = replaceRE (printf `%s(%s)%s` $join $g $next) `${1}<strong class="req-verb">${2}</strong>${3}` $html }}
+{{ end }}
 {{ return safeHTML $html }}

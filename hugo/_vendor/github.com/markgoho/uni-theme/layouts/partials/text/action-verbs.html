@@ -1,33 +1,39 @@
 {{/* text/action-verbs.html
 
-  The one curated list of imperative verbs that open requirement
+  The curated list of bare imperative verbs that open requirement
   sentences ("Explain", "Show", "Relate", ...), capitalized. Read by
   text/emphasize-verbs.html (what gets highlighted) and req-text.html
   (a lead sentence opening with one is a task, never a label to strip).
 
-  Built from every sentence-initial word across the MBU requirement set.
-  Left out on purpose: "Do" (mostly "Do the following:" boilerplate) and
-  words that open sentences as nouns or adjectives as often as verbs
-  (Note, Point, Fire, Water, Plant, Fish, Camp, Sound, Direct, Time ...).
-  To grow it: bun run audit:req-verbs in mbu lists requirements that
-  rendered with no highlight.
+  Built from every sentence-initial word across the MBU and Scouting U
+  requirement sets. A word belongs here only if it is a verb wherever it
+  opens a sentence. Words that open sentences as nouns or adjectives as
+  often as verbs (Do, Note, Point, Fire, Plant, Sound, Direct, Time,
+  Turn, Be ...) live in text/verb-phrases.html instead, bolded only with
+  a particle or a follower word; never add them here. To grow the lists:
+  bun run audit:req-verbs in mbu lists requirements that rendered with
+  no highlight.
 
   Returns: slice of strings.
 */}}
 {{ return slice
-  "Accept" "Act" "Add" "Adjust" "Apply" "Arrange" "Ask" "Assume" "Attach" "Attend" "Backpack" "Begin" "Belay" "Braid"
-  "Build" "Carry" "Carve" "Cast" "Catch" "Caulk" "Change" "Check" "Choose" "Classify" "Clean" "Clear" "Climb" "Collect"
-  "Compare" "Complete" "Conduct" "Connect" "Consider" "Construct" "Cook" "Correct" "Cover" "Create" "Crop" "Cut" "Decide" "Decrypt"
-  "Define" "Demonstrate" "Describe" "Design" "Determine" "Develop" "Diagram" "Discover" "Discuss" "Document" "Download" "Draw" "Dress" "Dribble"
-  "Earn" "Encrypt" "Establish" "Estimate" "Evaluate" "Examine" "Execute" "Explain" "Explore" "Familiarize" "Fill" "Find" "Fix" "Float"
-  "Follow" "Format" "Get" "Give" "Glide" "Go" "Grease" "Grow" "Hatch" "Have" "Help" "Hike" "Hold" "Identify"
-  "Improvise" "Include" "Inspect" "Install" "Interview" "Investigate" "Keep" "Know" "Label" "Launch" "Lead" "Learn" "List"
-  "Listen" "Locate" "Look" "Maintain" "Make" "Mark" "Measure" "Meet" "Mend" "Mime" "Moor" "Mount" "Move" "Name"
-  "Observe" "Obtain" "Organize" "Outline" "Paddle" "Paint" "Participate" "Perform" "Photograph" "Pick" "Pivot" "Place" "Plan" "Play"
-  "Plot" "Practice" "Predict" "Prepare" "Present" "Preserve" "Produce" "Propose" "Provide" "Push" "Put" "Raise" "Rappel" "Read"
-  "Recognize" "Record" "Recover" "Recreate" "Redesign" "Rehearse" "Reinforce" "Relate" "Remove" "Render" "Repair" "Repeat" "Replace" "Report"
-  "Research" "Review" "Row" "Run" "Search" "Secure" "See" "Seed" "Select" "Send" "Serve" "Set" "Sew" "Share"
-  "Sharpen" "Shoot" "Show" "Shuttle" "Skate" "Sketch" "Soften" "Solder" "Speak" "Spend" "Stop" "Stroke" "Study" "Swim"
-  "Synthesize" "Take" "Talk" "Teach" "Tell" "Test" "Think" "Throw" "Tie" "Tour" "Trace" "Track" "Train" "Understand"
-  "Use" "View" "Visit" "Volunteer" "Watch" "Waterproof" "Weld" "Write"
+  "Accept" "Accomplish" "Acquire" "Act" "Add" "Adjust" "Analyze" "Apply" "Arrange" "Ask" "Assemble" "Assist" "Assume" "Attach"
+  "Attend" "Backpack" "Become" "Begin" "Belay" "Braid" "Bring" "Build" "Calculate" "Carry" "Carve" "Cast" "Catch" "Caulk"
+  "Change" "Check" "Choose" "Classify" "Clean" "Clear" "Climb" "Collect" "Come" "Compare" "Compile" "Complete" "Compose" "Conduct"
+  "Confirm" "Connect" "Consider" "Construct" "Cook" "Correct" "Cover" "Create" "Crop" "Cut" "Debug" "Decide" "Decode" "Decrypt"
+  "Define" "Demonstrate" "Describe" "Design" "Determine" "Develop" "Diagram" "Discover" "Discuss" "Dispose" "Document" "Donate" "Download" "Draw"
+  "Dress" "Dribble" "Earn" "Encrypt" "Ensure" "Enter" "Establish" "Estimate" "Evaluate" "Examine" "Execute" "Explain" "Explore" "Extinguish"
+  "Familiarize" "Fill" "Find" "Fix" "Float" "Follow" "Format" "Gather" "Get" "Give" "Glide" "Go" "Grease" "Grow"
+  "Hatch" "Have" "Help" "Hike" "Hit" "Hold" "Identify" "Ignite" "Illustrate" "Imagine" "Imitate" "Improvise" "Include" "Indicate"
+  "Initiate" "Inquire" "Insert" "Inspect" "Install" "Interview" "Investigate" "Invite" "Jump" "Keep" "Know" "Label" "Launch" "Lead"
+  "Learn" "List" "Listen" "Locate" "Look" "Maintain" "Make" "Manage" "Mark" "Measure" "Meet" "Mend" "Mime" "Moor"
+  "Mount" "Move" "Name" "Observe" "Obtain" "Organize" "Orient" "Outline" "Paddle" "Paint" "Participate" "Pay" "Perform" "Photograph"
+  "Pick" "Pivot" "Place" "Plan" "Play" "Plot" "Practice" "Predict" "Prepare" "Present" "Preserve" "Produce" "Promise" "Propose"
+  "Provide" "Prune" "Purchase" "Push" "Put" "Raise" "Rappel" "Read" "Recite" "Recognize" "Recommend" "Recondition" "Record" "Recover"
+  "Recreate" "Redesign" "Reenter" "Rehearse" "Reinforce" "Relate" "Remove" "Render" "Repair" "Repeat" "Replace" "Report" "Reproduce" "Research"
+  "Review" "Revisit" "Rewrite" "Row" "Run" "Sculpt" "Search" "Secure" "See" "Seed" "Select" "Sell" "Send" "Serve"
+  "Set" "Sew" "Share" "Sharpen" "Shoot" "Show" "Shuttle" "Sing" "Skate" "Sketch" "Sleep" "Soften" "Solder" "Speak"
+  "Spell" "Spend" "Stalk" "Start" "Stay" "Stop" "Stroke" "Study" "Submit" "Suggest" "Summarize" "Supervise" "Swim" "Synthesize"
+  "Take" "Talk" "Teach" "Tell" "Test" "Think" "Throw" "Tie" "Tour" "Tow" "Trace" "Track" "Train" "Transplant"
+  "Try" "Understand" "Use" "View" "Visit" "Volunteer" "Wash" "Watch" "Waterproof" "Weave" "Weld" "Write"
 }}
