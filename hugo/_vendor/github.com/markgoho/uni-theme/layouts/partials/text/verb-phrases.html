@@ -1,0 +1,72 @@
+{{/* text/verb-phrases.html
+
+  The two curated verb lists text/emphasize-verbs.html uses beside the
+  bare list in text/action-verbs.html. Both are capitalized; the rules
+  lowercase them for mid-sentence matches.
+
+  phrasal - verb + particle where the particle changes the meaning
+            ("Keep track", "Find out", "Set up"). The whole phrase is
+            bolded, and it is tried before the bare verb, so "Find out
+            about" bolds "Find out", not "Find". Each verb carries only
+            its own particle: no generic "up/out" list, which would also
+            catch "Keep up" or "Take out". A phrase needs no object
+            after it.
+
+  guarded - words that open sentences as nouns or adjectives as often as
+            verbs ("State parks", "Direct current", "Plant Conservation
+            Organization Visit", "Capsize procedures", "Fly fishing").
+            They never go on the bare list -- req-text.html reads that
+            list, and rule 1 would bold them bare. Each group is bolded
+            only when the next word is one of its followers, which stay
+            outside the <strong>. Followers are deliberately narrower
+            than the joined-verb object list (no "that", "each", "all",
+            "to"): "the date and time each sketch was made"
+            stays plain.
+              det     a determiner: "Turn the kayak", "Pitch a tent"
+              detnum  a determiner or a count: "Plant 100 trees",
+                      "Tack two plates", "fire five groups"
+              detwh   a determiner or a wh-word: "state how", "note the"
+              a/an    "Do a headfirst surface dive" bolds, "Do the
+                      following" / "Do ONE of the following" never do
+                      (RE2 has no lookahead to exclude "the following"
+                      any other way); "Support a faceup subject" bolds,
+                      "organizations that promote or support your
+                      objectives" does not
+              with/through, on  "work with your counselor", "walk
+                      through the checklist", "comment on the acting";
+                      never "Work done for other merit badges"
+              be      "Be sure/able/aware/prepared/active ...", never
+                      "you can join or be a part of"
+
+  Every entry was checked against each of its matches across the MBU
+  and Scouting U requirement sets. Grow these from bun run
+  audit:req-verbs (mbu), under the same rule: a bolded noun is worse
+  than a missed verb.
+
+  Returns: dict
+    phrasal - slice of strings
+    guarded - slice of dicts: verbs (slice of strings), next (an RE2
+              alternation of follower words, without word boundaries)
+*/}}
+{{ $det := `a|an|the|your|his|her|their|this|these|those` }}
+{{ $num := `\d+|one|two|three|four|five|six|seven|eight|nine|ten|twelve` }}
+{{ $wh := `how|what|why|which|whether|where|when` }}
+{{ return dict
+  "phrasal" (slice
+    "Back up" "Carry out" "Fill out" "Find out" "Follow up" "Keep track" "Lay out" "Look up" "Make up" "Map out"
+    "Point out" "Print out" "Set up" "Sign up" "Take part"
+  )
+  "guarded" (slice
+    (dict "next" $det "verbs" (slice
+      "Call" "Capsize" "Chart" "Circle" "Coat" "Coil" "Contact" "Copy" "Direct" "Empty" "Exit" "Fly" "Implement" "Land" "Lay" "Light"
+      "Log" "Map" "Mask" "Pack" "Pitch" "Print" "Program" "Pull" "Release" "Replay" "Rescue" "Resume" "Reverse" "Save"
+      "Stage" "Tan" "Time" "Turn" "Weather strip" "Weather" "Whip"
+    ))
+    (dict "next" (printf "%s|%s" $det $num) "verbs" (slice "Fire" "Plant" "Sound" "Tack"))
+    (dict "next" (printf "%s|%s" $det $wh) "verbs" (slice "Note" "State"))
+    (dict "next" `a|an` "verbs" (slice "Do" "Support"))
+    (dict "next" `with|through` "verbs" (slice "Walk" "Work"))
+    (dict "next" `on` "verbs" (slice "Comment"))
+    (dict "next" `sure|able|aware|prepared|active|physically|correctly|familiar` "verbs" (slice "Be"))
+  )
+}}
