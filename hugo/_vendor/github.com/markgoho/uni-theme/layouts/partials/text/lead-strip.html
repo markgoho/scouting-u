@@ -1,0 +1,96 @@
+{{/* text/lead-strip.html
+
+  Decides whether a requirement text opens with a label that the
+  heading should carry instead of the body -- the one decision both
+  req-text.html (which drops the label from the body) and
+  text/heading-for.html (which shows it as the heading when there is no
+  curated title) need, kept in one place so they cannot disagree. Before
+  they shared it, a label could be stripped from the body while the
+  heading that was meant to carry it rendered visually hidden, and the
+  label ("Birds.", "Option A—Access.") showed nowhere on the page.
+
+  BSA often writes a requirement as "Label. Do the following:". The
+  leading sentence is a label when it:
+    - matches (or prefix-matches) the CURATED title, or
+    - is an option label ("Option A.", "Option E—Pull-Ups AND
+      Push-Ups.") -- with a curated title, or at most 6 words. A long
+      option sentence with no curated title ("Option 2: This imaginary
+      situation: You're attending a new school ...") is content, not a
+      label, and stays in the body; or
+    - is a short (at most 4 words) phrase that is not a task sentence
+      ("Run a virus scan." starts with an action verb, so it never is).
+  BSA sometimes drops the period after an option label ("Option
+  B—Compound Bow Do ALL of the following:"). An "Option ..." lead
+  directly followed by a "Do ... following" clause is split there and
+  read as the same label, under the same rules.
+
+  A period after an initial or abbreviation ("U.", "Dr.") is not a
+  label's end. Only strips when at least 10 characters of real text remain, so a
+  text that IS just the label renders unchanged rather than vanishing
+  (heading-for.html promotes that one-sentence case instead).
+
+  Params (dict):
+  text        - requirement text (raw markdown or HTML), verbatim
+  title       - the node's CURATED title, or "" (never a derived one)
+  text_format - "markdown" | "html" (unused for the decision, accepted
+                so callers pass the same dict shape everywhere)
+
+  Returns a dict:
+  lead  - the verbatim leading label as it appears in the text (with
+          its own punctuation), or "" when nothing is stripped
+  rest  - the text with that label removed (the full text when lead is "")
+  label - lead without trailing punctuation/space, for display as a
+          heading
+*/}}
+{{ $text := .text | default "" }}
+{{ $title := .title | default "" }}
+
+{{ $result := dict "lead" "" "rest" $text "label" "" }}
+
+{{ $lead := "" }}
+{{/* An option label with no period before its "Do ... following"
+  clause: split before "Do". */}}
+{{ $unterminated := findRESubmatch `^(Option\s+[A-Za-z0-9]+\s*[—–:-]\s*[^.!?:]*?)\s+Do\b[^.!?]*\bfollowing\b` $text 1 }}
+{{ if $unterminated }}
+  {{ $lead = index (index $unterminated 0) 1 }}
+{{ else }}
+  {{ $leadSentence := findRE `^[^.!?]*[.!?]["'‘’“”)]*` $text 1 }}
+  {{ if $leadSentence }}
+    {{ $lead = index $leadSentence 0 }}
+  {{ end }}
+{{ end }}
+
+{{ if $lead }}
+  {{ $leadText := strings.TrimRight ".!?" $lead | strings.TrimSpace }}
+  {{ $leadLower := lower $leadText }}
+  {{ $titleLower := lower (strings.TrimSpace $title) }}
+
+  {{ $matchesTitle := false }}
+  {{ if $title }}
+    {{ if or (eq $leadLower $titleLower) (strings.HasPrefix $titleLower $leadLower) (strings.HasPrefix $leadLower $titleLower) }}
+      {{ $matchesTitle = true }}
+    {{ end }}
+  {{ end }}
+
+  {{ $words := split $leadText " " }}
+  {{ $firstWord := lower (index $words 0) }}
+  {{ $verbs := slice "do" }}
+  {{ range partial "text/action-verbs.html" . }}{{ $verbs = $verbs | append (lower .) }}{{ end }}
+  {{ $isVerb := in $verbs $firstWord }}
+  {{ $isOption := and (strings.HasPrefix $leadLower "option") (or $title (le (len $words) 6)) }}
+  {{ $isShortLabel := and (le (len $words) 4) (not $isVerb) }}
+  {{/* A period after an initial or a title abbreviation ("A U.S.
+    savings bond", "Dr. Charles Eastman") ends no sentence: splitting
+    there showed "S. savings bond" under a heading reading "A U". */}}
+  {{ $lastWord := index $words (sub (len $words) 1) }}
+  {{ $isAbbrev := findRE `(?i)^(?:[a-z]|dr|mr|mrs|ms|st|mt|ft|jr|sr|vs|no|etc|e\.g|i\.e)$` $lastWord 1 }}
+
+  {{ $rest := strings.TrimSpace (strings.TrimPrefix $lead $text) }}
+  {{ $rest = replaceRE `^\s*[.!?]+\s*` "" $rest }}
+
+  {{ if and (or $matchesTitle $isOption $isShortLabel) (not $isAbbrev) (ge (len $rest) 10) }}
+    {{ $result = dict "lead" $lead "rest" $rest "label" (strings.TrimRight ".!?" $lead | strings.TrimSpace) }}
+  {{ end }}
+{{ end }}
+
+{{ return $result }}

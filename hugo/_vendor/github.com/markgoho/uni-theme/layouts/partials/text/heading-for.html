@@ -22,6 +22,13 @@
                                         paste would otherwise double the
                                         one sentence (title line + body
                                         line, same sentence twice).
+    title empty, text opens with a
+    label (text/lead-strip.html:
+    "Birds. Do ALL of the
+    following:")                    -> the label, shown VISIBLY like a
+                                        curated title (neither promoted
+                                        nor hidden). req-text.html strips
+                                        the same label from the body.
     title empty, text is longer/
     multi-sentence                  -> a derived lead sentence, meant to
                                         render HIDDEN (hidden: true) --
@@ -39,8 +46,8 @@
 
   Returns a dict: display (string), promoted (bool), hidden (bool).
   Exactly one of promoted/hidden is true whenever display was derived
-  (title was empty); both are false when the caller's own title is used
-  as-is.
+  from the whole text or its lead sentence; both are false when the
+  caller's own title, or a label stripped from the text, is used.
 */}}
 {{ $title := .title }}
 {{ $text := .text }}
@@ -54,8 +61,18 @@
 {{ $promoted := false }}
 {{ $hidden := false }}
 
+{{ $label := "" }}
+{{ if and (eq $title "") (ne $text "") }}
+  {{ $label = (partial "text/lead-strip.html" (dict "text" $text "title" "" "text_format" $textFormat)).label }}
+{{ end }}
+
 {{ if eq $title "" }}
-  {{ if ne $text "" }}
+  {{ if $label }}
+    {{/* req-text.html strips this same label from the body (both ask
+      text/lead-strip.html), so it must show here: hidden, it would
+      appear nowhere on the page. */}}
+    {{ $display = partial "text/plain-text.html" (dict "text" $label "text_format" $textFormat) }}
+  {{ else if ne $text "" }}
     {{ $plain := partial "text/plain-text.html" (dict "text" $text "text_format" $textFormat) }}
     {{ $plainNorm := strings.TrimSuffix "." $plain }}
     {{ $plainNorm = strings.TrimSuffix "!" $plainNorm }}

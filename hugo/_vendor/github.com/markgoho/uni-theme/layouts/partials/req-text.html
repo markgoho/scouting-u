@@ -11,15 +11,13 @@
 
   BSA often writes a requirement as "Label. Do the following:", where
   the label just repeats what the heading directly above already says.
-  When the text's own leading sentence matches (or prefix-matches) a
-  CURATED heading -- or reads as a bare option/short label of its own --
-  that leading sentence is stripped before rendering, so the text
-  doesn't echo the heading back verbatim. Only strips when at least 10
-  characters of real text remain afterward, so a text that IS just that
-  one sentence renders unchanged rather than disappearing to nothing
-  (that all-one-sentence case is handled upstream instead -- see
-  text/heading-for.html's `promoted` case, which skips calling this
-  partial at all).
+  A leading label (text/lead-strip.html decides what counts, for this
+  partial and text/heading-for.html alike) is stripped before
+  rendering, so the text doesn't echo the heading back verbatim. With
+  no curated title, heading-for.html shows that same label as a
+  visible heading, so it is never lost. A text that IS just that one
+  sentence renders unchanged (heading-for.html's `promoted` case, which
+  skips calling this partial at all).
 
   Params (dict):
   text  - requirement text (raw markdown, or HTML -- see text_format),
@@ -34,6 +32,10 @@
           sentence out of the only place a sighted reader ever sees it
           (the derived heading itself renders visually-hidden) -- callers
           pass node.title, never heading-for.html's `display`.
+  heading_hidden - (optional, bool) true when the caller renders the
+          heading visually hidden regardless of heading-for.html (a
+          site's hideReqChildTitles). Disables the strip, so the label
+          stays visible in the body.
   text_format - "markdown" | "html", required. "html" skips markdownify
           -- the text is already markup (e.g. a consumer's own pre-
           sanitized upstream HTML), not source to render -- and is
@@ -61,43 +63,17 @@
 {{ end }}
 {{ $transitionKey := .transition_key }}
 
+{{/* The label decision is shared with text/heading-for.html (see
+  text/lead-strip.html), so a label dropped here is the one the heading
+  shows. When the heading will render visually hidden anyway
+  (heading_hidden -- a site's hideReqChildTitles), nothing is stripped:
+  the label would otherwise show nowhere. */}}
 {{ $stripped := "" }}
-{{ $leadSentence := findRE `^[^.!?]*[.!?]["'‘’“”)]*` $text 1 }}
-{{ if $leadSentence }}
-  {{ $lead := index $leadSentence 0 }}
-  {{ $leadText := strings.TrimRight ".!?" $lead | strings.TrimSpace }}
-  {{ $leadLower := lower $leadText }}
-  {{ $titleLower := lower (strings.TrimSpace $title) }}
-
-  {{ $matchesTitle := false }}
-  {{ if $title }}
-    {{ if or (eq $leadLower $titleLower) (strings.HasPrefix $titleLower $leadLower) (strings.HasPrefix $leadLower $titleLower) }}
-      {{ $matchesTitle = true }}
-    {{ end }}
-  {{ end }}
-
-  {{ $words := split $leadText " " }}
-  {{ $firstWord := lower (index $words 0) }}
-  {{/* A task sentence ("Run a virus scan.") is never a label, however
-    short -- the shared action-verb list, plus "do". */}}
-  {{ $verbs := slice "do" }}
-  {{ range partial "text/action-verbs.html" . }}{{ $verbs = $verbs | append (lower .) }}{{ end }}
-  {{ $isVerb := in $verbs $firstWord }}
-  {{/* An option label ("Option A.", "Option E—Pull-Ups AND Push-Ups.")
-    is dropped because the heading or ring above already names the
-    option. A long option sentence with no curated title ("Option 2:
-    This imaginary situation: You're attending a new school ...") is
-    content, and its heading renders hidden: dropping it lost the
-    sentence from the page. */}}
-  {{ $isOption := and (strings.HasPrefix $leadLower "option") (or $title (le (len $words) 6)) }}
-  {{ $isShortLabel := and (le (len $words) 4) (not $isVerb) }}
-
-  {{ $rest := strings.TrimSpace (strings.TrimPrefix $lead $text) }}
-  {{ $rest = replaceRE `^\s*[.!?]+\s*` "" $rest }}
-
-  {{ if and (or $matchesTitle $isOption $isShortLabel) (ge (len $rest) 10) }}
-    {{ $text = $rest }}
-    {{ $stripped = $lead }}
+{{ if not .heading_hidden }}
+  {{ $strip := partial "text/lead-strip.html" (dict "text" $text "title" $title "text_format" $textFormat) }}
+  {{ with $strip.lead }}
+    {{ $stripped = . }}
+    {{ $text = $strip.rest }}
   {{ end }}
 {{ end }}
 
