@@ -65,7 +65,7 @@
 
     {{ if or (and $node.text (not $heading.promoted)) $node.list }}
       {{ $bodyText := cond $heading.promoted "" $node.text }}
-      {{ partial "req-text.html" (dict "text" $bodyText "class" "req-card__text" "title" $node.title "text_format" $textFormat "list" $node.list "transition_key" ($node.text_transition_key | default $key)) }}
+      {{ partial "req-text.html" (dict "text" $bodyText "class" "req-card__text" "title" $node.title "heading_hidden" $heading.hidden "text_format" $textFormat "list" $node.list "transition_key" ($node.text_transition_key | default $key)) }}
     {{ end }}
 
     {{ with $node.children }}
