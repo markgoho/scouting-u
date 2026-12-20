@@ -78,7 +78,10 @@
 
   {{ $words := split $leadText " " }}
   {{ $firstWord := lower (index $words 0) }}
-  {{ $verbs := slice "do" "tell" "explain" "show" "describe" "list" "name" "discuss" "identify" "demonstrate" "find" "take" "make" "select" "choose" "visit" "prepare" "present" "complete" "outline" "interview" "review" "read" "go" "give" "keep" "write" "build" "create" "design" "conduct" "collect" "inspect" "develop" "plan" "render" "mount" "solder" "carve" "sew" "cook" "weld" }}
+  {{/* A task sentence ("Run a virus scan.") is never a label, however
+    short -- the shared action-verb list, plus "do". */}}
+  {{ $verbs := slice "do" }}
+  {{ range partial "text/action-verbs.html" . }}{{ $verbs = $verbs | append (lower .) }}{{ end }}
   {{ $isVerb := in $verbs $firstWord }}
   {{ $isOption := strings.HasPrefix $leadLower "option" }}
   {{ $isShortLabel := and (le (len $words) 4) (not $isVerb) }}
@@ -92,10 +95,13 @@
   {{ end }}
 {{ end }}
 
+{{/* Verbs are emphasized on the rendered html only (text/emphasize-
+  verbs.html), after the strip above, so the strip still sees verbatim
+  source. */}}
 {{/* data-lead keeps the stripped sentence for deep-link.ts's copy text,
   which pastes the official wording in full. */}}
 <div
   class="{{ $class }}"
   {{ with $stripped }}data-lead="{{ partial "text/plain-text.html" (dict "text" . "text_format" $textFormat) }}"{{ end }}
   {{ with $transitionKey }}style="view-transition-name: req-text-{{ . }}"{{ end }}
-  >{{ partial "text/render.html" (dict "text" $text "text_format" $textFormat) }}{{ with $list }}{{ if eq .type "ol" }}<ol class="req-text-list">{{ range .items }}<li>{{ . }}</li>{{ end }}</ol>{{ else }}<ul class="req-text-list">{{ range .items }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}{{ end }}</div>
+  >{{ partial "text/emphasize-verbs.html" (dict "html" (partial "text/render.html" (dict "text" $text "text_format" $textFormat))) }}{{ with $list }}{{ if eq .type "ol" }}<ol class="req-text-list">{{ range .items }}<li>{{ . }}</li>{{ end }}</ol>{{ else }}<ul class="req-text-list">{{ range .items }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}{{ end }}</div>
