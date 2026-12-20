@@ -2,7 +2,7 @@
 
   Renders one requirement's children in the requested variant. Pure
   dispatch by `variant` -- deciding WHICH variant a group should use
-  (mode-driven "options", short-leaves-only "chips", else "rail") and
+  (e.g. mode-driven "options", else "rail") and
   suppressing a title that isn't uniform across the whole sibling group
   are both curation decisions made against a consumer's own data (a DRG
   guide lookup, a subrequirement_mode field a rank has no equivalent of)
@@ -17,10 +17,15 @@
   Params (dict):
   children - slice of node dicts (see CONTRACT.md's "Requirement-
              rendering behavior" section)
-  variant  - "rail" | "chips" | "options", default "rail"
+  variant  - "rail" | "options", default "rail". Anything else fails
+             the build: a stale value (the removed "chips") would
+             otherwise render as an unstyled list.
 */}}
 {{ $children := .children }}
 {{ $variant := .variant | default "rail" }}
+{{ if not (in (slice "rail" "options") $variant) }}
+  {{ errorf "req-children.html: variant must be \"rail\" or \"options\", got %q" $variant }}
+{{ end }}
 
 {{ if $children }}
   <ol class="req-children req-children--{{ $variant }}">

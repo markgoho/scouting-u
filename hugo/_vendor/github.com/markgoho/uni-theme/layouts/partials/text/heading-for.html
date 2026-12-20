@@ -40,8 +40,7 @@
   Returns a dict: display (string), promoted (bool), hidden (bool).
   Exactly one of promoted/hidden is true whenever display was derived
   (title was empty); both are false when the caller's own title is used
-  as-is. A caller that must never promote (chips -- see req-child-
-  item.html) uses `display` but ignores `promoted`, always hidden.
+  as-is.
 */}}
 {{ $title := .title }}
 {{ $text := .text }}

@@ -817,7 +817,7 @@ html:not([data-js]) .req-card:focus-within > .req-card__node {
 }
 
 /* ------------------------------------------------------------------ */
-/* Children: rail / chips / options                                     */
+/* Children: rail / options                                            */
 /* ------------------------------------------------------------------ */
 
 /* Card chrome exists only on the depth-1 panel (.req-card__panel).
@@ -900,42 +900,6 @@ html:not([data-js]) .req-child:has(.req-child:focus-within) {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--on-surface-muted);
-}
-
-/* --- chips: short leaf labels ------------------------------------- */
-
-/* Wrapping pills rather than a fixed grid: a 5-item group can't strand
-   a hole in a 4-up last row, and a two-word label doesn't get a full
-   card's padding. */
-.req-children--chips {
-  margin: var(--space-s) 0 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2xs);
-}
-
-/* Chips are packed tighter than the outline's default reach allows, and
-   they already have a filled pill to read as a boundary, so their
-   highlight sits closer in. */
-.req-child--chips {
-  outline-offset: 1px;
-  display: inline-flex;
-  align-items: baseline;
-  gap: var(--space-2xs);
-  padding: var(--space-3xs) var(--space-xs);
-  border-radius: var(--radius-full);
-  background: var(--surface-sunken);
-  font-size: var(--step--1);
-  color: var(--on-surface);
-}
-
-.req-child--chips .req-child__text {
-  max-width: none;
-  margin: 0;
-}
-
-.req-child--chips .req-child__text p {
-  display: inline;
 }
 
 /* --- options: a genuine "choose N" -------------------------------- */

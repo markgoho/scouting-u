@@ -123,11 +123,8 @@ function requirementText(li: HTMLElement, path: string): string {
     isCard ? ":scope > .req-card__panel" : ":scope > .req-child__body",
   );
 
-  // Chips have no body wrapper and never nest further.
-  if (!scope) {
-    const body = textOf(li.querySelector(":scope > .req-child__text"));
-    return body ? `${path}. ${body}` : `${path}.`;
-  }
+  // Every card has a panel and every child a body; nothing to copy without.
+  if (!scope) return `${path}.`;
 
   // The paste is Scouting America's wording, not ours. A curated title is
   // our short label, and a visually-hidden one is derived from the body's

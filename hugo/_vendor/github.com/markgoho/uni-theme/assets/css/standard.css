@@ -718,6 +718,15 @@ html.theme-v2:not([data-js]) .req-card:has(> .req-card__panel > .req-card__heade
   padding-block-start: 0.625rem;
 }
 
+/* An option without a ring has no marker cell, so it needs the base
+   one-track grid back (merit-badge-requirements.css's .req-child--no-ring).
+   The two-track rule above outranks it, and with no ring rendered the
+   body landed in the 1.75rem marker track: a one-word-wide column, with
+   everything nested under it squeezed to match. */
+.theme-v2 .req-child--options.req-child--no-ring {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .theme-v2 .req-child:hover,
 .theme-v2 .req-child:focus-visible {
   outline: none;
@@ -777,12 +786,6 @@ html.theme-v2:not([data-js]) .req-card:has(> .req-card__panel > .req-card__heade
 .theme-v2 .req-child__body .req-children--rail {
   margin-block-start: 0.25rem;
   border-inline-start: 0;
-}
-
-.theme-v2 .req-child--chips {
-  background: var(--surface);
-  border: 1px solid var(--outline-variant);
-  font-size: 1rem;
 }
 
 .theme-v2 .req-pill {
