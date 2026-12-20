@@ -12,6 +12,19 @@ jobs:
   bump:
     runs-on: ubuntu-latest
     steps:
+      # Every ${{ }} value that carries dispatch payload or commit text goes
+      # through env: and is read as a quoted shell variable, never pasted into
+      # the script. A commit subject with a quote or backtick broke the bump
+      # (uni-theme 361e458) and would otherwise run as shell code.
+      - name: Validate dispatch payload
+        env:
+          SHA: ${{ github.event.client_payload.sha }}
+        run: |
+          if [[ ! "$SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::client_payload.sha is not a 40-char commit sha" >&2
+            exit 1
+          fi
+
       - name: Checkout
         uses: actions/checkout@v7
 
@@ -56,8 +69,9 @@ jobs:
         env:
           # fetch the just-pushed commit directly rather than waiting on proxy.golang.org's cache
           GOPRIVATE: github.com/markgoho/uni-theme
+          SHA: ${{ github.event.client_payload.sha }}
         run: |
-          hugo mod get "github.com/markgoho/uni-theme@${{ github.event.client_payload.sha }}"
+          hugo mod get "github.com/markgoho/uni-theme@${SHA}"
           hugo mod vendor
 
       - name: Check for changes
@@ -74,12 +88,17 @@ jobs:
         id: changelog
         env:
           GH_TOKEN: ${{ github.token }}
+          OLD_REF: ${{ steps.old.outputs.ref }}
+          SHA: ${{ github.event.client_payload.sha }}
         run: |
+          # A random delimiter: a commit subject that is literally the
+          # delimiter would otherwise end the output early.
+          delim="EOF_$(openssl rand -hex 16)"
           {
-            echo "changelog<<EOF"
-            gh api "repos/markgoho/uni-theme/compare/${{ steps.old.outputs.ref }}...${{ github.event.client_payload.sha }}" \
+            echo "changelog<<${delim}"
+            gh api "repos/markgoho/uni-theme/compare/${OLD_REF}...${SHA}" \
               --jq '.commits[] | "- " + (.commit.message | split("\n")[0]) + " (" + .sha[0:7] + ")"'
-            echo "EOF"
+            echo "${delim}"
           } >> "$GITHUB_OUTPUT"
 
       - name: Open pull request
@@ -87,17 +106,19 @@ jobs:
         id: pr
         env:
           GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.client_payload.sha }}
+          CHANGELOG: ${{ steps.changelog.outputs.changelog }}
         run: |
-          branch="uni-theme-bump/${{ github.event.client_payload.sha }}"
+          branch="uni-theme-bump/${SHA}"
           git checkout -b "$branch"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add hugo/go.mod hugo/go.sum hugo/_vendor
-          git commit -m "Bump uni-theme to ${{ github.event.client_payload.sha }}"
+          git commit -m "Bump uni-theme to ${SHA}"
           git push origin "$branch"
           url=$(gh pr create \
             --title "Bump uni-theme pin" \
-            --body "${{ steps.changelog.outputs.changelog }}" \
+            --body "$CHANGELOG" \
             --base trunk \
             --head "$branch")
           echo "url=$url" >> "$GITHUB_OUTPUT"
@@ -107,9 +128,11 @@ jobs:
         if: steps.diff.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ steps.pr.outputs.branch }}
+          PR_URL: ${{ steps.pr.outputs.url }}
         run: |
-          gh pr list --state open --json number,headRefName \
-            --jq '.[] | select(.headRefName | startswith("uni-theme-bump/")) | select(.headRefName != "${{ steps.pr.outputs.branch }}") | .number' |
+          gh pr list --state open --json number,headRefName |
+          jq -r --arg branch "$BRANCH" '.[] | select(.headRefName | startswith("uni-theme-bump/")) | select(.headRefName != $branch) | .number' |
           while read -r pr; do
-            gh pr close "$pr" --comment "Superseded by ${{ steps.pr.outputs.url }} — a newer uni-theme commit landed before this one was merged."
+            gh pr close "$pr" --comment "Superseded by ${PR_URL} — a newer uni-theme commit landed before this one was merged."
           done
