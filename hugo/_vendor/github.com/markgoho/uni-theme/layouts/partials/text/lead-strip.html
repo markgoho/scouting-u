@@ -24,8 +24,9 @@
   directly followed by a "Do ... following" clause is split there and
   read as the same label, under the same rules.
 
-  A period after an initial or abbreviation ("U.", "Dr.") is not a
-  label's end. Only strips when at least 10 characters of real text remain, so a
+  A decimal point ("run 1.5 km") ends no sentence, and a period after
+  an initial or abbreviation ("U.", "Dr."; text/is-abbrev.html) is not
+  a label's end. Only strips when at least 10 characters of real text remain, so a
   text that IS just the label renders unchanged rather than vanishing
   (heading-for.html promotes that one-sentence case instead).
 
@@ -54,7 +55,7 @@
 {{ if $unterminated }}
   {{ $lead = index (index $unterminated 0) 1 }}
 {{ else }}
-  {{ $leadSentence := findRE `^[^.!?]*[.!?]["'‘’“”)]*` $text 1 }}
+  {{ $leadSentence := findRE `^(?:[^.!?]|\.\d)*[.!?]["'‘’“”)]*` $text 1 }}
   {{ if $leadSentence }}
     {{ $lead = index $leadSentence 0 }}
   {{ end }}
@@ -82,8 +83,7 @@
   {{/* A period after an initial or a title abbreviation ("A U.S.
     savings bond", "Dr. Charles Eastman") ends no sentence: splitting
     there showed "S. savings bond" under a heading reading "A U". */}}
-  {{ $lastWord := index $words (sub (len $words) 1) }}
-  {{ $isAbbrev := findRE `(?i)^(?:[a-z]|dr|mr|mrs|ms|st|mt|ft|jr|sr|vs|no|etc|e\.g|i\.e)$` $lastWord 1 }}
+  {{ $isAbbrev := partial "text/is-abbrev.html" $leadText }}
 
   {{ $rest := strings.TrimSpace (strings.TrimPrefix $lead $text) }}
   {{ $rest = replaceRE `^\s*[.!?]+\s*` "" $rest }}

@@ -1,1 +1,1 @@
-# github.com/markgoho/uni-theme v0.1.1-0.20261220162615-c66d4a7c478f
+# github.com/markgoho/uni-theme v0.1.1-0.20261220165328-2d7a36f953a7

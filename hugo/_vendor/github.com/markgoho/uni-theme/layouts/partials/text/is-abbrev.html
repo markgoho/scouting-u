@@ -1,0 +1,18 @@
+{{/* text/is-abbrev.html
+
+  Whether a sentence-like chunk ends on an initial or an abbreviation
+  rather than a sentence: its last word is a single letter ("U." of
+  "U.S.", "F." of "John F. Kennedy") or a title or short form ("Dr.",
+  "Mt.", "etc."). A period there ends no sentence. Shared by
+  text/lead-strip.html (no label is stripped at such a period) and
+  text/lead-sentence.html (the lead runs past it), so both read
+  "A U.S. savings bond" the same way.
+
+  Params: the chunk (string), with or without its trailing period.
+
+  Returns: bool.
+*/}}
+{{ $chunk := strings.TrimRight ".!?" (strings.TrimSpace .) }}
+{{ $words := split $chunk " " }}
+{{ $last := index $words (sub (len $words) 1) }}
+{{ return gt (len (findRE `(?i)^(?:[a-z]|dr|mr|mrs|ms|st|mt|ft|jr|sr|vs|no|etc|e\.g|i\.e)$` $last 1)) 0 }}
