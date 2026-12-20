@@ -47,6 +47,6 @@
     <span class="req-requirement__number">{{ . }}.</span>
   {{ end }}
   <p class="req-requirement__text">
-    {{ if eq $textFormat "html" }}{{ $displayText | safeHTML }}{{ else }}{{ $displayText | markdownify }}{{ end }}
+    {{ partial "text/emphasize-verbs.html" (dict "html" (partial "text/render.html" (dict "text" $displayText "text_format" $textFormat))) }}
   </p>
 </div>

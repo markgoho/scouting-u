@@ -689,6 +689,13 @@ html.theme-v2:not([data-js]) .req-card:has(> .req-card__panel > .req-card__heade
   color: var(--verb-accent);
 }
 
+/* Requirement quotes outside the requirements page (guide quote box,
+   guide rail, consumers' own quote boxes): the box under the pointer, or
+   holding focus, lights its verbs the same way. */
+.theme-v2 :is(.req-requirement, .req-rail__inner):is(:hover, :focus-within) .req-verb {
+  color: var(--verb-accent);
+}
+
 /* Sub-requirements: plain rows under a hairline. */
 .theme-v2 .req-children--rail,
 .theme-v2 .req-children--options {
@@ -3063,12 +3070,7 @@ html.theme-v2 .search__more:focus-visible {
 }
 
 /* Guide pages: where this page sits, with Previous / Next. */
-.theme-v2 .req-footer-nav {
-  flex-wrap: wrap;
-}
-
 .theme-v2 .req-footer-nav__count {
-  flex-basis: 100%;
   margin: 0;
   color: var(--on-surface-muted);
   font-size: 0.9375rem;

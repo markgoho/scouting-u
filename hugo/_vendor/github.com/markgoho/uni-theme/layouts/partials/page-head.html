@@ -64,6 +64,10 @@
           <a href="{{ .url }}"{{ if .active }} aria-current="page"{{ end }}>{{ .label }}</a>
         {{ end }}
       </nav>
+      {{- /* On a phone the row scrolls; bring the current tab into view
+        so "you are here" isn't the tab cut off at the edge. Sets the
+        row's scrollLeft only, never the page's scroll. */}}
+      <script>(function (n) { var a = n && n.querySelector('[aria-current="page"]'); if (!a) return; function show() { var over = a.getBoundingClientRect().right - n.getBoundingClientRect().right; if (over > 0) n.scrollLeft += over + 12; } show(); addEventListener("load", show); })(document.currentScript.previousElementSibling);</script>
     {{ end }}
   </div>
 </div>
