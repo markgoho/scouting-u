@@ -55,7 +55,7 @@
 {{ if $unterminated }}
   {{ $lead = index (index $unterminated 0) 1 }}
 {{ else }}
-  {{ $leadSentence := findRE `^(?:[^.!?]|\.\d)*[.!?]["'‘’“”)]*` $text 1 }}
+  {{ $leadSentence := findRE `^(?:[\s\d(]\.\d|[^.!?])*[.!?]["'‘’“”)]*` $text 1 }}
   {{ if $leadSentence }}
     {{ $lead = index $leadSentence 0 }}
   {{ end }}
