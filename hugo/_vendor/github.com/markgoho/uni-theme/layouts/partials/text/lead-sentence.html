@@ -27,13 +27,15 @@
 {{ $uncapped := .uncapped }}
 {{ $plain := .text }}
 
-{{/* The first sentence runs past a decimal point ("1.5 km") and past a
+{{/* The first sentence runs past a decimal point ("1.5 km", "a .22
+  rifle": a period after a digit, a space or "(" and before a digit;
+  never "citation.1", a footnote number) and past a
   period that ends an initial or an abbreviation (text/is-abbrev.html):
   "A U.S. savings bond ..." leads with the whole sentence, not "A U". */}}
 {{ $lead := $plain }}
 {{ $acc := "" }}
 {{ $done := false }}
-{{ range findRE `(?:[^.!?]|\.\d)*[.!?]` $plain }}
+{{ range findRE `(?:[\s\d(]\.\d|[^.!?])*[.!?]` $plain }}
   {{ if not $done }}
     {{ $acc = printf "%s%s" $acc . }}
     {{ if not (partial "text/is-abbrev.html" .) }}
