@@ -9,10 +9,17 @@
                item)
   guide_nav  - [{group_title, items: [{title, url}]}, ...]
   print_page - the "print complete guide" Page, nil if none
+  audience   - a guide written for adults (a counselor guide, a leader
+               guide): {title, note, icon}. Heads the page list with
+               an icon and two lines, and names the phone control
+               "<title> pages". The caller also adds
+               `req-page--audience` to `.req-page`, which tints the
+               list gold. nil for a Scout's guide.              (optional)
 */}}
 {{ $page := .page }}
 {{ $guideNav := .guide_nav }}
 {{ $printPage := .print_page }}
+{{ $audience := .audience }}
 
 {{ $currentUrl := $page.RelPermalink }}
 
@@ -31,6 +38,13 @@
 
 <aside class="req-sidebar-wrap">
   <div class="req-sidebar">
+    {{ with $audience }}
+      <p class="req-audience">
+        {{ partial "icon.html" (dict "name" (.icon | default "users-three") "class" "req-audience__icon") }}
+        <strong class="req-audience__title">{{ .title }}</strong>
+        {{ with .note }}<span class="req-audience__note">{{ . }}</span>{{ end }}
+      </p>
+    {{ end }}
     {{ if $guideNav }}
       {{ $usedDesktopKeys := slice }}
       {{ if $currentReqKey }}
@@ -149,7 +163,7 @@
   <nav class="req-mobile-nav-wrap" aria-label="Guide navigation">
     <details class="req-mobile-nav">
       <summary class="req-mobile-nav__toggle">
-        <span>Pages in this guide</span>
+        <span>{{ with $audience }}{{ .title }} pages{{ else }}Pages in this guide{{ end }}</span>
         <span class="req-mobile-nav__chevron">
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="6 9 12 15 18 9"></polyline>

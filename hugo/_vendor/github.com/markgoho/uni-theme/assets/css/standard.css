@@ -1186,6 +1186,63 @@ html.theme-v2:not([data-js]) .req-card:has(> .req-card__panel > .req-card__heade
   color: var(--on-accent-container);
 }
 
+/* A guide written for adults (req-page--audience: a counselor or
+   leader guide). Its page list sits on a gold tint, the same Gold Tint
+   as the title flag, headed by who the guide is for. */
+.theme-v2 .req-page--audience {
+  --audience-tint: color-mix(in oklab, var(--amber-container) 60%, var(--surface-raised));
+}
+
+.theme-v2 .req-page--audience .req-sidebar {
+  padding: 0.75rem;
+  border-radius: var(--radius-lg);
+  background: var(--audience-tint);
+}
+
+.theme-v2 .req-page--audience .req-nav__link:hover,
+.theme-v2 .req-page--audience .req-mobile-nav__link:hover {
+  background: var(--amber-container);
+}
+
+.theme-v2 .req-page--audience .req-mobile-nav {
+  background: var(--audience-tint);
+}
+
+.theme-v2 .req-audience {
+  display: grid;
+  grid-template-columns: min-content 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 0.75rem;
+  margin: 0 0 0.75rem;
+  padding: 0.25rem 0.5rem 0.875rem;
+  border-block-end: 1px solid var(--outline-variant);
+}
+
+.theme-v2 .req-audience__icon {
+  grid-row: 1 / 3;
+  block-size: 100%;
+  inline-size: auto;
+  aspect-ratio: 1 / 1;
+  align-self: center;
+  box-sizing: border-box;
+  padding: 0.5rem;
+  border-radius: var(--radius-md);
+  background: var(--amber-container);
+  color: var(--on-amber-container);
+}
+
+.theme-v2 .req-audience__title {
+  color: var(--on-surface);
+  font-size: 1rem;
+  line-height: 1.25rem;
+}
+
+.theme-v2 .req-audience__note {
+  color: var(--on-surface-muted);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
 /* Guide pages: the list of pages, phone. Same control as the
    requirements page's "Jump to a requirement". */
 .theme-v2 .req-page--guide .req-mobile-nav-wrap {
