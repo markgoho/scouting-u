@@ -21,6 +21,12 @@
   req_number  - dotted requirement number for a leaf page, e.g. "6.a"
   group_title - the leaf page's group in guide_nav (drg/resolve-nav.html)
   prev/next, prev_title/next_title - pagination links
+  audience    - dict {title, note, icon, tag} for a guide written for
+                adults (a leader or counselor guide), usually set once
+                on the section with `cascade`. Adds `tag` as the page
+                head's flag on every page, heads the page list with
+                title/note/icon, and tints the list gold
+                (req-page--audience). Omit for a Scout's guide.
 */}}
 
 {{ define "html-class" }}theme-v2{{ end }}
@@ -39,6 +45,9 @@
   {{ $tabs := slice (dict "label" "Guide" "url" $guideSection.RelPermalink "active" true) }}
   {{ with $awardPage }}{{ $tabs = partial "award-tabs.html" (dict "award" . "active" "guide") }}{{ end }}
   {{ $printPage := .Site.GetPage (printf "%sprint/" .CurrentSection.RelPermalink) }}
+  {{ $audience := .Params.audience | default $guideSection.Params.audience }}
+  {{ $flag := "" }}
+  {{ with $audience }}{{ $flag = .tag }}{{ end }}
 
   {{/* Where this page sits in the guide, shown with Previous / Next so
     the page head keeps the same shape on every tab. */}}
@@ -55,7 +64,8 @@
     {{ partial "page-head.html" (dict
       "page" .
       "title" ($awardName | default .Title)
-      "accent" (cond (ne $awardName "") "Guide" "")
+      "accent" (cond (ne $awardName "") (cond $audience $audience.title "Guide") "")
+      "flag" $flag
       "tabs" $tabs
       "tabs_label" $awardName)
     }}
@@ -67,16 +77,18 @@
       "page" .
       "title" $cleanTitle
       "title_vt" (cond (ne $reqKey "") (printf "req-title-%s" $reqKey) "")
+      "flag" $flag
       "tabs" $tabs
       "tabs_label" $awardName)
     }}
   {{ end }}
 
-  <div class="req-page req-page--guide">
+  <div class="req-page req-page--guide{{ if $audience }} req-page--audience{{ end }}">
   {{ partial "drg/sidebar.html" (dict
     "page" .
     "guide_nav" $guideNav
-    "print_page" $printPage) }}
+    "print_page" $printPage
+    "audience" $audience) }}
 
   <div class="req-page-body">
     <div class="req-body-grid">
