@@ -6,10 +6,18 @@
   when at least 10 characters remain. Shared by the shortcode's .html
   and .md variants (uni-theme#39).
 
-  Params (dict): page, number, text (the trimmed .Inner).
+  An empty text (the shortcode has no .Inner) comes from the
+  drg/requirement-source.html hook instead: "" by default, the
+  consumer's own data lookup when it overrides the hook.
+
+  Params (dict): page, number, req_path (may be ""), text (the trimmed
+  .Inner).
   Returns: dict {text, is_lead}.
 */}}
 {{ $text := .text }}
+{{ if not $text }}
+  {{ $text = partial "drg/requirement-source.html" (dict "page" .page "number" .number "req_path" (.req_path | default "")) | strings.TrimSpace }}
+{{ end }}
 {{ $isLead := eq .number .page.Params.req_number }}
 {{ if and $text $isLead }}
   {{ $title := replaceRE `^(Req|Requirement) [0-9A-Za-z]+([–-][0-9A-Za-z]+)? — ` "" .page.Title }}
