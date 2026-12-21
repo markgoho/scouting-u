@@ -17,18 +17,27 @@
   instead. Matches the node-dict `text_format` convention documented in
   CONTRACT.md.
 
-  A group-parent requirement with no narrative text of its own (only its
-  children carry text) passes empty .Inner. That's not an error -- render
-  nothing at all rather than an empty numbered quote box, and skip the
-  Page.Store write so guide.html's `.req-rail` sidebar quote doesn't render
-  an empty panel either.
+  req_path - optional dotted path ("6.b.2"), passed to the
+  drg/requirement-source.html hook along with number.
+
+  children - "true" asks the hook for the requirement's subrequirements
+  too, after its own text, so a quote shows a parent and its list in
+  one block without keeping a copy of either.
+
+  An empty .Inner asks the drg/requirement-source.html hook for the text
+  (theme default: ""; a consumer overrides it with its own data lookup).
+  When that is empty too -- a group-parent requirement with no narrative
+  text of its own, on a consumer without a lookup -- that's not an error:
+  render nothing at all rather than an empty numbered quote box, and skip
+  the Page.Store write so guide.html's `.req-rail` sidebar quote doesn't
+  render an empty panel either.
 */}}
 {{ $number := .Get "number" }}
 {{ $option := .Get "option" }}
 {{ $textFormat := .Get "text_format" | default "markdown" }}
 {{ $isSub := findRE `[a-zA-Z]` $number }}
 {{ $class := cond (gt (len $isSub) 0) "req-requirement req-requirement--sub" "req-requirement" }}
-{{ $resolved := partial "drg/requirement-text.html" (dict "page" $.Page "number" $number "text" ($.Inner | strings.TrimSpace)) }}
+{{ $resolved := partial "drg/requirement-text.html" (dict "page" $.Page "number" $number "req_path" ($.Get "req_path") "children" (eq (printf "%v" ($.Get "children")) "true") "text" ($.Inner | strings.TrimSpace)) }}
 {{ $isLead := $resolved.is_lead }}
 {{ $text := $resolved.text }}
 {{ if $text }}
