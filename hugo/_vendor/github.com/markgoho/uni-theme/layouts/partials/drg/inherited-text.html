@@ -62,10 +62,11 @@
   {{- if or $topicStartsWithOwnAction (le (len $actionText) 6) -}}
     {{- $displayText = $topicText -}}
   {{- else -}}
-    {{- /* Some content files write the topic with its own trailing period.
-      The merge always appends one, so drop an existing one first to avoid
-      a double period ("...explorer.."). */ -}}
-    {{- $topicText = replaceRE `\.\s*$` "" $topicText -}}
+    {{- /* Some topics end with their own period, and a heading topic with
+      a list of its own ends with a colon ("Wildfire Prevention:"). The
+      merge always appends a period, so drop either first to avoid
+      "...explorer.." and "...Prevention:.". */ -}}
+    {{- $topicText = replaceRE `[.:]\s*$` "" $topicText -}}
     {{- /* A topic that opens with a determiner or WH-word reads as its own
       sentence ("The difference between...", "How the target is scored"),
       capitalized accordingly. Merged after the parent's verb it's no
