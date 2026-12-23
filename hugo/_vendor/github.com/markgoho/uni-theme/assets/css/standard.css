@@ -1963,8 +1963,19 @@ html.theme-v2:has(.page-search) .navbar__search {
   text-decoration: none;
 }
 
+/* Set apart in a mixed list, e.g. Eagle-required badges. The inset ring
+   makes a 2px line without moving the tile's content. */
+.link-tile--gold {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+
 .link-tile:hover {
   border-color: var(--accent);
+}
+
+.link-tile--gold:hover {
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 
 .link-tile:focus-visible {
