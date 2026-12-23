@@ -252,6 +252,13 @@
   }
 }
 
+/* A children="true" quote's subrequirements: each item carries its own
+   label ("a.", "1."), so no bullet. Other lists in quote text keep theirs. */
+.req-requirement--children .req-requirement__text ul {
+  list-style: none;
+  padding-inline-start: var(--space-s);
+}
+
 .req-requirement--sub {
   margin-inline-start: var(--space-l);
   border-inline-start-style: dashed;
