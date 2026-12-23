@@ -11,8 +11,11 @@
   marker   - short plain text drawn in the icon's place, e.g. a
              step number; ignored when icon is set         (optional)
   title_vt - view-transition-name for the title           (optional)
+  gold     - true for a gold border that sets the tile apart in a mixed
+             list; say why in `meta`, colour alone is not enough
+                                                          (optional)
 */}}
-<a class="link-tile" href="{{ .url }}">
+<a class="link-tile{{ if .gold }} link-tile--gold{{ end }}" href="{{ .url }}">
   {{ with .icon }}
     <span class="link-tile__icon">{{ partial "icon.html" (dict "name" . "weight" "duotone") }}</span>
   {{ else }}
