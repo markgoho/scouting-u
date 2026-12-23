@@ -1,0 +1,111 @@
+{{/* drg/sidebar-groups.html
+
+  The groups and page rows inside drg/sidebar.html's two lists.
+
+  Numbered and lettered pages are always visible. Pages below a lettered
+  one (4a1 under 4a) fold under it, so a badge with 60 pages keeps a list
+  a Scout can scan; the fold that holds the current page starts open.
+
+  Params (dict):
+    page        - the current guide Page
+    guide_nav   - see drg/resolve-nav.html
+    worksheets  - [{title, url}]
+    class       - "req-nav" | "req-mobile-nav"
+    current_key - the current page's view-transition key, already used by
+                  its <h1>
+*/}}
+{{ $page := .page }}
+{{ $class := .class }}
+{{ $currentUrl := $page.RelPermalink }}
+{{ $groupClass := cond (eq $class "req-nav") "req-nav__group-title" "req-mobile-nav__group" }}
+{{ $prefixRE := `^(Req|Requirement) [0-9A-Za-z]+([–-][0-9A-Za-z]+)? — ` }}
+{{ $markerRE := `^([0-9]+(?:\.[0-9a-zA-Z]+)*\.?|[a-zA-Z]\.?|[0-9]+[a-zA-Z]\.?)\s+(.*)$` }}
+{{ $usedKeys := slice .current_key }}
+
+{{ $groups := .guide_nav }}
+{{ with .worksheets }}
+  {{ $sheets := slice }}
+  {{ range . }}{{ $sheets = $sheets | append (merge . (dict "marker" "")) }}{{ end }}
+  {{ $groups = $groups | append (dict "group_title" "Worksheets" "items" $sheets) }}
+{{ end }}
+
+{{ range $groups }}
+  {{/* Split each title into marker and label, give each row its level (1
+    numbered, 2 lettered, 3+ below that), and hang level 3+ rows on the
+    row above them. */}}
+  {{ $rows := slice }}
+  {{ $groupMarkers := slice }}
+  {{ $own := slice }}
+  {{ range .items }}
+    {{ $label := replaceRE $prefixRE "" .title }}
+    {{ $marker := "" }}
+    {{ if isset . "marker" }}
+      {{ $marker = .marker }}
+    {{ else if findRE $markerRE $label }}
+      {{ $marker = replaceRE $markerRE "$1" $label }}
+      {{ $label = replaceRE $markerRE "$2" $label }}
+      {{ $groupMarkers = $groupMarkers | append $marker }}
+    {{ end }}
+    {{ $lettered := gt (len (findRE `^[a-zA-Z]\.?$` $marker)) 0 }}
+    {{ $level := .level | default (cond $lettered 2 1) }}
+    {{ if $lettered }}{{ $marker = strings.TrimSuffix "." $marker }}{{ end }}
+
+    {{ $key := "" }}
+    {{ if ne .url $currentUrl }}
+      {{ with $page.Site.GetPage .url }}
+        {{ if not .IsSection }}
+          {{ $path := .Params.req_number | default (path.Base .File.TranslationBaseName | replaceRE "^req" "") }}
+          {{ $key = partial "text/transition-key.html" (dict "path" (string $path)) }}
+        {{ end }}
+      {{ end }}
+      {{ if or (in $usedKeys $key) (findRE `[^a-z0-9-]` $key) }}{{ $key = "" }}{{ end }}
+      {{ with $key }}{{ $usedKeys = $usedKeys | append . }}{{ end }}
+    {{ end }}
+
+    {{ $row := dict "url" .url "marker" $marker "label" $label "level" $level "key" $key "current" (eq .url $currentUrl) }}
+    {{ if not .level }}{{ $own = $own | append $row }}{{ end }}
+    {{ if and (gt $level 2) $rows }}
+      {{ $parent := index (last 1 $rows) 0 }}
+      {{ $below := $parent.below | default slice | append $row }}
+      {{ $rows = first (sub (len $rows) 1) $rows | append (merge $parent (dict "below" $below "open" (or $parent.open $parent.current $row.current))) }}
+    {{ else }}
+      {{ $rows = $rows | append $row }}
+    {{ end }}
+  {{ end }}
+
+  {{/* A group with one item of its own hides a header that only repeats
+    that item: its title (scouting-u's rank requirements), or its number
+    (191ad0c). A sole lettered item does not show the number, so that
+    group keeps its header. */}}
+  {{ $sole := cond (eq (len $own) 1) (index $own 0) dict }}
+  {{ if and .group_title (or (ne (len $own) 1) (eq $sole.level 2) (not (findRE `^[0-9]` .group_title))) }}
+    {{ with partial "text/group-label.html" (dict "label" .group_title "numbers" $groupMarkers "title" ($sole.label | default "")) }}
+      <li class="{{ $groupClass }}">{{ . }}</li>
+    {{ end }}
+  {{ end }}
+
+  {{ range $rows }}
+    {{ $itemClass := "" }}
+    {{ if eq $class "req-nav" }}{{ $itemClass = "req-nav__item" }}{{ end }}
+    {{ if eq .level 2 }}{{ $itemClass = printf "%s %s__item--lettered" $itemClass $class }}{{ end }}
+    {{ if .below }}{{ $itemClass = printf "%s req-nav-fold" $itemClass }}{{ end }}
+    <li{{ with strings.TrimSpace $itemClass }} class="{{ . }}"{{ end }}>
+      {{ partial "drg/sidebar-link.html" (dict "row" . "class" $class) }}
+      {{ if .below }}
+        <details class="req-nav-fold__pages"{{ if .open }} open{{ end }}>
+          <summary class="req-nav-fold__toggle">
+            <span class="visually-hidden">Pages under {{ .label }}</span>
+            {{ partial "icon.html" (dict "name" "caret-right" "class" "req-nav-fold__icon") }}
+          </summary>
+          <ul class="req-nav-fold__list">
+            {{ range .below }}
+              <li{{ if gt .level 3 }} class="req-nav-fold__item--deep"{{ end }}>
+                {{ partial "drg/sidebar-link.html" (dict "row" . "class" $class) }}
+              </li>
+            {{ end }}
+          </ul>
+        </details>
+      {{ end }}
+    </li>
+  {{ end }}
+{{ end }}

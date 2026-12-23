@@ -1025,33 +1025,27 @@ html:not([data-js]) .req-child:has(.req-child:focus-within) {
    following:"). Set the heading inline instead, so the pill flows on
    right after its last word, wrapping to the next line only when that
    line is full -- the same place it sits after a short heading.
-   - The gap is the space between the two tags, widened by word-spacing
-     to --space-xs (font-size 0 makes the space itself zero-width). A
-     space collapses at a line break, so a wrapped pill starts flush
-     with the heading, where a margin would indent it.
+   - The gap is a margin on the heading, never the space between the two
+     tags: `hugo --minify` removes that space, and the pill then touched
+     the heading on the live site only. When the pill wraps, the margin
+     stays behind on the heading's line, so the pill starts flush.
    - font-size and line-height 0 take the row's own strut out of the
-     line box, so a line is exactly as tall as the heading's own
-     line-height, as it was when the heading was a block. The heading
-     and the pill set their own font-size and line-height.
-   - vertical-align: middle on both centres the pill on the heading's
-     last line box, as flex centring did: with the row's font-size 0,
-     both midpoints sit on the row's baseline. */
+     line box. The heading and the pill set their own.
+   - Both sit on the text baseline, so the row's baseline is the
+     heading's: the "a." or "1." beside it lines up with the title. */
 .req-card__title-row:has(> .req-pill):not(:has(> .visually-hidden)),
 .req-child__title-row:has(> .req-pill):not(:has(> .visually-hidden)) {
   display: block;
   font-size: 0;
   line-height: 0;
-  word-spacing: var(--space-xs);
 
   & > :is(.req-card__title, .req-child__title) {
     display: inline;
-    vertical-align: middle;
-    word-spacing: normal;
+    margin-inline-end: var(--space-xs);
   }
 
   & > .req-pill {
-    vertical-align: middle;
-    word-spacing: normal;
+    vertical-align: baseline;
   }
 }
 
@@ -1073,6 +1067,11 @@ html:not([data-js]) .req-child:has(.req-child:focus-within) {
   line-height: 1.2;
   white-space: nowrap;
   vertical-align: middle;
+}
+
+/* The pill's baseline is its words', not the icon's bottom edge. */
+.req-pill > :not(.req-pill__icon) {
+  align-self: baseline;
 }
 
 .req-pill--select {

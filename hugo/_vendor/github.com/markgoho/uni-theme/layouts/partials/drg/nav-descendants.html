@@ -1,0 +1,48 @@
+{{/* drg/nav-descendants.html
+
+  The guide pages below one requirement, as flat nav items in
+  requirement order. Calls itself for each subrequirement, so a page is
+  listed however deep it sits, also when the requirement between it and
+  its listed ancestor has no page of its own.
+
+  Params (dict):
+    pages  - drg/guide-page-map.html's dict
+    reqs   - the subrequirements to walk
+    level  - the level of an item found here (2 = under a numbered
+             requirement, 3 = under a lettered one)
+    prefix - path segments since the last listed ancestor, joined
+
+  Returns: slice of {title, page_title, url, marker, level}. `marker` is
+  "" for a named option ("6.avian"), whose title already names it.
+*/}}
+{{ $ctx := . }}
+{{ $items := slice }}
+{{ range .reqs }}
+  {{ $path := lower .path }}
+  {{ $dotless := replace $path "." "" }}
+  {{ $target := or
+    (index $ctx.pages (printf "p:%s" $path))
+    (index $ctx.pages (printf "f:%s" $dotless))
+    (index $ctx.pages (printf "f:%s" (replace $path "." "-")))
+    (index $ctx.pages (printf "n:%s" $dotless))
+  }}
+  {{ $segment := index (last 1 (split .path ".")) 0 }}
+  {{ $prefix := printf "%s%s" $ctx.prefix $segment }}
+  {{ $level := $ctx.level }}
+  {{ if $target }}
+    {{ $title := replaceRE `^(Req|Requirement) [0-9A-Za-z]+([–-][0-9A-Za-z]+)? — ` "" $target.Title }}
+    {{/* A letter, a number or a roman numeral marks a list; anything else
+      is an option's slug. */}}
+    {{ $marker := cond (gt (len (findRE `(?i)^([a-z]|[0-9]+|[ivx]+)$` $segment)) 0) $prefix "" }}
+    {{ if findRE `^[0-9]+$` $marker }}{{ $marker = printf "%s." $marker }}{{ end }}
+    {{ $items = $items | append (dict "title" $title "page_title" $title "url" $target.RelPermalink "marker" $marker "level" $level) }}
+    {{ $level = add $level 1 }}
+    {{ $prefix = "" }}
+  {{ end }}
+  {{ with .subrequirements }}
+    {{ range partial "drg/nav-descendants.html" (dict "pages" $ctx.pages "reqs" . "level" $level "prefix" $prefix) }}
+      {{ $items = $items | append . }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+{{ return $items }}

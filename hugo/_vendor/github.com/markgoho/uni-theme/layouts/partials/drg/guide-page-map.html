@@ -1,0 +1,28 @@
+{{/* drg/guide-page-map.html
+
+  Looks up a guide section's requirement pages by requirement path.
+
+  Keys, all lower case:
+    p:<req_path>     front matter req_path, "4.a.1"
+    f:<file name>    the page's file name without "req": "4a1", "2a-10",
+                     "6-avian"
+    n:<req_number>   front matter req_number, "4a1"
+
+  Params: the guide section Page.
+  Returns: dict of key -> Page.
+*/}}
+{{ $s := newScratch }}
+{{ $s.Set "map" dict }}
+{{ range .RegularPages }}
+  {{ $name := cond (eq .File.TranslationBaseName "index") (path.Base .File.Dir) .File.TranslationBaseName }}
+  {{ if strings.HasPrefix $name "req" }}
+    {{ $keys := slice (printf "f:%s" (lower (strings.TrimPrefix "req" $name))) }}
+    {{ with .Params.req_path }}{{ $keys = $keys | append (printf "p:%s" (lower (string .))) }}{{ end }}
+    {{ with .Params.req_number }}{{ $keys = $keys | append (printf "n:%s" (lower (string .))) }}{{ end }}
+    {{ $p := . }}
+    {{ range $keys }}
+      {{ if not (index ($s.Get "map") .) }}{{ $s.SetInMap "map" . $p }}{{ end }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+{{ return $s.Get "map" }}

@@ -2,12 +2,14 @@
 
   The guide's list of pages: a sticky side list on desktop, a
   <details> control on phones, and a link to the print version. Renders
-  both variants so guide.html does not loop over the nav twice.
+  both variants; drg/sidebar-groups.html writes the list in each.
 
   Params (dict):
   page       - the current guide Page (used to resolve the "active" nav
                item)
-  guide_nav  - [{group_title, items: [{title, url}]}, ...]
+  guide_nav  - [{group_title, items: [{title, url}]}, ...], from
+               drg/resolve-nav.html
+  worksheets - [{title, url}], the guide's printable pages     (optional)
   print_page - the "print complete guide" Page, nil if none
   audience   - a guide written for adults (a counselor guide, a leader
                guide): {title, note, icon}. Heads the page list with
@@ -20,15 +22,6 @@
 {{ $guideNav := .guide_nav }}
 {{ $printPage := .print_page }}
 {{ $audience := .audience }}
-
-{{ $currentUrl := $page.RelPermalink }}
-
-{{/* Shared with the item-loop below and both desktop/mobile blocks, so
-  the group-label pre-pass and the per-item marker/label split can never
-  drift apart -- see text/group-label.html for what the pre-pass feeds
-  it. */}}
-{{ $prefixRE := `^(Req|Requirement) [0-9A-Za-z]+([–-][0-9A-Za-z]+)? — ` }}
-{{ $markerRE := `^([0-9]+(?:\.[0-9a-zA-Z]+)*\.?|[a-zA-Z]\.?|[0-9]+[a-zA-Z]\.?)\s+(.*)$` }}
 
 {{ $currentReqKey := "" }}
 {{ if not $page.IsSection }}
@@ -46,104 +39,8 @@
       </p>
     {{ end }}
     {{ if $guideNav }}
-      {{ $usedDesktopKeys := slice }}
-      {{ if $currentReqKey }}
-        {{ $usedDesktopKeys = $usedDesktopKeys | append $currentReqKey }}
-      {{ end }}
       <ul class="req-nav">
-        {{ range $guideNav }}
-          {{ $groupMarkers := slice }}
-          {{ range .items }}
-            {{ $itemClean := replaceRE $prefixRE "" .title }}
-            {{ if findRE $markerRE $itemClean }}
-              {{ $groupMarkers = $groupMarkers | append (replaceRE $markerRE "$1" $itemClean) }}
-            {{ end }}
-          {{ end }}
-          {{/* A single-item group's own header can be redundant with
-            that item's title even with no leading number (scouting-u's
-            rank-derived singletons: group_title and item title are both
-            $req.short, so they're always identical) -- the numbered
-            case is left to the guard below (191ad0c), which hides the
-            header because the item shows the same number. A sole
-            LETTERED item ("a Triathlon Roadmap") does not show it, so
-            that group keeps its header. */}}
-          {{ $soleTitle := "" }}
-          {{ $soleIsLettered := false }}
-          {{ if eq (len .items) 1 }}
-            {{ $only := index .items 0 }}
-            {{ $onlyClean := replaceRE $prefixRE "" $only.title }}
-            {{ $soleTitle = cond (findRE $markerRE $onlyClean) (replaceRE $markerRE "$2" $onlyClean) $onlyClean }}
-            {{ $soleIsLettered = gt (len (findRE `^[a-zA-Z]\.?\s` $onlyClean)) 0 }}
-          {{ end }}
-          {{ $groupLabel := "" }}
-          {{ if and .group_title (or (gt (len .items) 1) $soleIsLettered (not (findRE `^[0-9]` .group_title))) }}
-            {{ $groupLabel = partial "text/group-label.html" (dict "label" .group_title "numbers" $groupMarkers "title" $soleTitle) }}
-          {{ end }}
-          {{ with $groupLabel }}
-            <li class="req-nav__group-title">{{ . }}</li>
-          {{ end }}
-
-          {{ range .items }}
-            {{ $isCurrent := eq .url $currentUrl }}
-            {{ $itemKey := "" }}
-            {{ if not $isCurrent }}
-              {{ $targetPage := $page.Site.GetPage .url }}
-              {{ with $targetPage }}
-                {{ if not .IsSection }}
-                  {{ $tReqNum := .Params.req_number | default "" }}
-                  {{ if $tReqNum }}
-                    {{ $itemKey = replace $tReqNum "." "-" }}
-                    {{ $itemKey = replaceRE "^([0-9]+)([a-zA-Z]+)" "$1-$2" $itemKey }}
-                    {{ $itemKey = lower $itemKey }}
-                  {{ else }}
-                    {{ $tReqRaw := path.Base .File.TranslationBaseName | replaceRE "^req" "" }}
-                    {{ $itemKey = replace $tReqRaw "." "-" }}
-                    {{ $itemKey = replaceRE "^([0-9]+)([a-zA-Z]+)" "$1-$2" $itemKey }}
-                    {{ $itemKey = lower $itemKey }}
-                  {{ end }}
-                {{ end }}
-              {{ end }}
-              {{ if and $itemKey (not (in $usedDesktopKeys $itemKey)) }}
-                {{ $usedDesktopKeys = $usedDesktopKeys | append $itemKey }}
-              {{ else }}
-                {{ $itemKey = "" }}
-              {{ end }}
-            {{ end }}
-            {{ $cleanTitle := replaceRE $prefixRE "" .title }}
-            {{ $hasMarker := findRE $markerRE $cleanTitle }}
-            {{ $marker := "" }}
-            {{ $label := $cleanTitle }}
-            {{ $isLetterMarker := false }}
-            {{ if $hasMarker }}
-              {{ $marker = replaceRE $markerRE "$1" $cleanTitle }}
-              {{ $isLetterMarker = findRE "^[a-zA-Z]\\.?$" $marker }}
-              {{ if $isLetterMarker }}
-                {{ $marker = replaceRE "\\.$" "" $marker }}
-              {{ end }}
-              {{ $label = replaceRE $markerRE "$2" $cleanTitle }}
-            {{ end }}
-            {{/* A lettered marker is this group's own subrequirement --
-              indent it under its number-only siblings so a standalone
-              numbered requirement (whose own group-title header is
-              hidden above, see 191ad0c/text/group-label.html) still
-              reads as their peer by staying flush left. */}}
-            <li class="req-nav__item{{ if $isLetterMarker }} req-nav__item--lettered{{ end }}">
-              <a
-                href="{{ .url }}"
-                class="req-nav__link {{ if $isCurrent }}
-                  req-nav__link--active
-                {{ end }}"
-                {{ with $itemKey }}style="view-transition-name: req-title-{{ . }}"{{ end }}>
-                {{ if $hasMarker }}
-                  <span class="req-nav__marker">{{ $marker }}</span>
-                  <span class="req-nav__label">{{ $label }}</span>
-                {{ else }}
-                  <span class="req-nav__label">{{ $cleanTitle }}</span>
-                {{ end }}
-              </a>
-            </li>
-          {{ end }}
-        {{ end }}
+        {{ partial "drg/sidebar-groups.html" (dict "page" $page "guide_nav" $guideNav "worksheets" .worksheets "class" "req-nav" "current_key" $currentReqKey) }}
         {{/* The page head's tab row links to Requirements, so the only
           reference link left here is the print version. */}}
         {{ with $printPage }}
@@ -161,10 +58,6 @@
 
 {{/* Mobile-only collapsible navigation (hidden when the sidebar above is visible) */}}
 {{ if $guideNav }}
-  {{ $usedMobileKeys := slice }}
-  {{ if $currentReqKey }}
-    {{ $usedMobileKeys = $usedMobileKeys | append $currentReqKey }}
-  {{ end }}
   <nav class="req-mobile-nav-wrap" aria-label="Guide navigation">
     <details class="req-mobile-nav">
       <summary class="req-mobile-nav__toggle">
@@ -177,88 +70,7 @@
       </summary>
       <div class="req-mobile-nav__menu">
         <ul class="req-mobile-nav__list">
-          {{ range $guideNav }}
-            {{ $groupMarkers := slice }}
-            {{ range .items }}
-              {{ $itemClean := replaceRE $prefixRE "" .title }}
-              {{ if findRE $markerRE $itemClean }}
-                {{ $groupMarkers = $groupMarkers | append (replaceRE $markerRE "$1" $itemClean) }}
-              {{ end }}
-            {{ end }}
-            {{ $soleTitle := "" }}
-            {{ $soleIsLettered := false }}
-            {{ if eq (len .items) 1 }}
-              {{ $only := index .items 0 }}
-              {{ $onlyClean := replaceRE $prefixRE "" $only.title }}
-              {{ $soleTitle = cond (findRE $markerRE $onlyClean) (replaceRE $markerRE "$2" $onlyClean) $onlyClean }}
-              {{ $soleIsLettered = gt (len (findRE `^[a-zA-Z]\.?\s` $onlyClean)) 0 }}
-            {{ end }}
-            {{ $groupLabel := "" }}
-            {{ if and .group_title (or (gt (len .items) 1) $soleIsLettered (not (findRE `^[0-9]` .group_title))) }}
-              {{ $groupLabel = partial "text/group-label.html" (dict "label" .group_title "numbers" $groupMarkers "title" $soleTitle) }}
-            {{ end }}
-            {{ with $groupLabel }}
-              <li class="req-mobile-nav__group">{{ . }}</li>
-            {{ end }}
-            {{ range .items }}
-              {{ $isCurrent := eq .url $currentUrl }}
-              {{ $itemKey := "" }}
-              {{ if not $isCurrent }}
-                {{ $targetPage := $page.Site.GetPage .url }}
-                {{ with $targetPage }}
-                  {{ if not .IsSection }}
-                    {{ $tReqNum := .Params.req_number | default "" }}
-                    {{ if $tReqNum }}
-                      {{ $itemKey = replace $tReqNum "." "-" }}
-                      {{ $itemKey = replaceRE "^([0-9]+)([a-zA-Z]+)" "$1-$2" $itemKey }}
-                      {{ $itemKey = lower $itemKey }}
-                    {{ else }}
-                      {{ $tReqRaw := path.Base .File.TranslationBaseName | replaceRE "^req" "" }}
-                      {{ $itemKey = replace $tReqRaw "." "-" }}
-                      {{ $itemKey = replaceRE "^([0-9]+)([a-zA-Z]+)" "$1-$2" $itemKey }}
-                      {{ $itemKey = lower $itemKey }}
-                    {{ end }}
-                  {{ end }}
-                {{ end }}
-                {{ if and $itemKey (not (in $usedMobileKeys $itemKey)) }}
-                  {{ $usedMobileKeys = $usedMobileKeys | append $itemKey }}
-                {{ else }}
-                  {{ $itemKey = "" }}
-                {{ end }}
-              {{ end }}
-              {{ $cleanTitle := replaceRE $prefixRE "" .title }}
-              {{ $hasMarker := findRE $markerRE $cleanTitle }}
-              {{ $marker := "" }}
-              {{ $label := $cleanTitle }}
-              {{ $isLetterMarker := false }}
-              {{ if $hasMarker }}
-                {{ $marker = replaceRE $markerRE "$1" $cleanTitle }}
-                {{ $isLetterMarker = findRE "^[a-zA-Z]\\.?$" $marker }}
-                {{ if $isLetterMarker }}
-                  {{ $marker = replaceRE "\\.$" "" $marker }}
-                {{ end }}
-                {{ $label = replaceRE $markerRE "$2" $cleanTitle }}
-              {{ end }}
-              <li{{ if $isLetterMarker }} class="req-mobile-nav__item--lettered"{{ end }}>
-                <a
-                  href="{{ .url }}"
-                  class="req-mobile-nav__link {{ if $isCurrent }}
-                    req-mobile-nav__link--active
-                  {{ end }}"
-                  {{ with $itemKey }}style="view-transition-name: req-title-{{ . }}"{{ end }}>
-                  {{ if $hasMarker }}
-                    <span class="req-mobile-nav__marker">{{ $marker }}</span>
-                    <span class="req-mobile-nav__label">{{ $label }}</span>
-                  {{ else }}
-                    <span class="req-mobile-nav__label">{{ $cleanTitle }}</span>
-                  {{ end }}
-                  {{ if $isCurrent }}
-                    <svg class="req-mobile-nav__check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  {{ end }}
-                </a>
-              </li>
-            {{ end }}
-          {{ end }}
+          {{ partial "drg/sidebar-groups.html" (dict "page" $page "guide_nav" $guideNav "worksheets" .worksheets "class" "req-mobile-nav" "current_key" $currentReqKey) }}
           {{ with $printPage }}
             <li class="req-mobile-nav__item--print">
               <a href="{{ .RelPermalink }}" class="req-mobile-nav__link req-mobile-nav__link--reference">

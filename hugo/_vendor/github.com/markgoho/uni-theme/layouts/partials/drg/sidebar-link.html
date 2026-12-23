@@ -1,0 +1,22 @@
+{{/* drg/sidebar-link.html
+
+  One page link in drg/sidebar-groups.html.
+
+  Params (dict):
+    row   - {url, marker, label, key, current}
+    class - "req-nav" | "req-mobile-nav"
+*/}}
+{{ $class := .class }}
+{{ with .row }}
+  <a
+    href="{{ .url }}"
+    class="{{ $class }}__link{{ if .current }} {{ $class }}__link--active{{ end }}"
+    {{ if .current }}aria-current="page"{{ end }}
+    {{ with .key }}style="view-transition-name: req-title-{{ . }}"{{ end }}>
+    {{ with .marker }}<span class="{{ $class }}__marker">{{ . }}</span>{{ end }}
+    <span class="{{ $class }}__label">{{ .label }}</span>
+    {{ if and .current (eq $class "req-mobile-nav") }}
+      <svg class="req-mobile-nav__check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+    {{ end }}
+  </a>
+{{ end }}
