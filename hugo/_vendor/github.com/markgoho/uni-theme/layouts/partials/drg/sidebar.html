@@ -85,6 +85,27 @@
   </nav>
   <script>
     (function() {
+      /* Morph the destination page's row into its <h1>. Only that row gets
+         a view-transition-name (see drg/sidebar-link.html). */
+      var named;
+      function clear() {
+        if (named) named.style.viewTransitionName = '';
+        named = null;
+      }
+      window.addEventListener('pageswap', function(e) {
+        clear();
+        if (!e.viewTransition || !e.activation || !e.activation.entry) return;
+        var path = new URL(e.activation.entry.url).pathname;
+        named = Array.from(document.querySelectorAll('a[data-title-vt]')).find(function(a) {
+          return a.pathname === path && a.checkVisibility();
+        });
+        if (named) named.style.viewTransitionName = named.dataset.titleVt;
+      });
+      window.addEventListener('pageshow', function(e) {
+        if (e.persisted) clear();
+      });
+    })();
+    (function() {
       var lastScrollY = window.scrollY;
       var nav = document.querySelector('.req-mobile-nav-wrap');
       if (!nav) return;

@@ -2,4 +2,4 @@ module github.com/markgoho/scouting-u/hugo
 
 go 1.26.5
 
-require github.com/markgoho/uni-theme v0.1.1-0.20261223033503-f6a7a4ceb90c // indirect
+require github.com/markgoho/uni-theme v0.1.1-0.20261223142619-a6c81f35f60e // indirect
