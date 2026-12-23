@@ -5,6 +5,11 @@
   Params (dict):
     row   - {url, marker, label, key, current}
     class - "req-nav" | "req-mobile-nav"
+
+  key goes in a data attribute, not a view-transition-name: each named
+  element is captured and animated as its own layer, and a name on every
+  row of a long guide drops frames. drg/sidebar.html's script names only
+  the row the reader is going to.
 */}}
 {{ $class := .class }}
 {{ with .row }}
@@ -12,7 +17,7 @@
     href="{{ .url }}"
     class="{{ $class }}__link{{ if .current }} {{ $class }}__link--active{{ end }}"
     {{ if .current }}aria-current="page"{{ end }}
-    {{ with .key }}style="view-transition-name: req-title-{{ . }}"{{ end }}>
+    {{ with .key }}data-title-vt="req-title-{{ . }}"{{ end }}>
     {{ with .marker }}<span class="{{ $class }}__marker">{{ . }}</span>{{ end }}
     <span class="{{ $class }}__label">{{ .label }}</span>
     {{ if and .current (eq $class "req-mobile-nav") }}
