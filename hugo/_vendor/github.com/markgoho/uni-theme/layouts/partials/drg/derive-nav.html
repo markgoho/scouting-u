@@ -1,0 +1,234 @@
+{{/* drg/derive-nav.html
+
+  A guide section's page list, before anything that depends on the
+  current page. The same for every page of the guide and slow to build
+  (a badge can have 70 pages), so drg/resolve-nav.html calls it through
+  partialCached, keyed by the section's RelPermalink.
+
+  Params: the guide section Page.
+  Returns: guide_nav, as described in drg/resolve-nav.html.
+*/}}
+{{ $section := . }}
+{{ $guideNav := $section.Params.guide_nav }}
+
+{{/* If guide_nav is not in frontmatter, derive it from data JSON */}}
+{{ if not $guideNav }}
+  {{ $rankSlug := $section.Params.rank_slug }}
+  {{ if not $rankSlug }}
+    {{ with $section.Parent }}
+      {{ $rankSlug = path.Base .File.Dir }}
+    {{ end }}
+  {{ end }}
+
+  {{ $rankData := "" }}
+  {{ with $rankSlug }}
+    {{ if isset hugo.Data "ranks" }}
+      {{ $ranks := index hugo.Data "ranks" }}
+      {{ if isset $ranks "scouts-bsa" }}
+        {{ $scoutsBsa := index $ranks "scouts-bsa" }}
+        {{ $rankData = index $scoutsBsa . }}
+      {{ end }}
+    {{ end }}
+  {{ end }}
+
+  {{ $badgeSlug := $section.Params.badge_slug | default $section.Params.slug }}
+  {{ if not $badgeSlug }}
+    {{ with $section.Parent }}
+      {{ $badgeSlug = path.Base .File.Dir }}
+    {{ end }}
+  {{ end }}
+
+  {{ $badgeData := "" }}
+  {{ with $badgeSlug }}
+    {{ if isset hugo.Data "merit-badges" }}
+      {{ $meritBadges := index hugo.Data "merit-badges" }}
+      {{ $badgeData = index $meritBadges . }}
+    {{ end }}
+  {{ end }}
+
+  {{ if $rankData }}
+    {{ $navGroups := slice }}
+    {{ $navGroups = $navGroups | append (dict
+      "group_title" "Getting Started"
+      "items" (slice (dict "title" "Introduction & Overview" "url" $section.RelPermalink "page_title" "Introduction & Overview"))
+    ) }}
+
+    {{ $advancementItems := slice }}
+    {{ range $rankData.requirements }}
+      {{ $req := . }}
+      {{ $children := $req.children | default slice }}
+      {{ if gt (len $children) 0 }}
+        {{ $gTitle := printf "%s. %s" $req.req_id $req.short }}
+        {{ $items := slice }}
+        {{ range $children }}
+          {{ $dotsRemoved := replace .path "." "" }}
+          {{ $pageUrl := printf "%sreq%s/" $section.RelPermalink $dotsRemoved }}
+          {{ $navTitle := printf "%s %s" .req_id .short }}
+          {{ $items = $items | append (dict "title" $navTitle "url" $pageUrl "page_title" .short) }}
+        {{ end }}
+        {{ $navGroups = $navGroups | append (dict "group_title" $gTitle "items" $items) }}
+      {{ else }}
+        {{ $dotsRemoved := replace $req.path "." "" }}
+        {{ $pageUrl := printf "%sreq%s/" $section.RelPermalink $dotsRemoved }}
+        {{ $navTitle := printf "%s. %s" $req.req_id $req.short }}
+        {{ $isMilestone := or (findRE "(?i)conference|board of review|spirit|invite" $req.short) (ge (int $req.req_id) 10) }}
+        {{ if $isMilestone }}
+          {{ $advancementItems = $advancementItems | append (dict "title" $navTitle "url" $pageUrl "page_title" $req.short) }}
+        {{ else }}
+          {{ $navGroups = $navGroups | append (dict "group_title" $req.short "items" (slice (dict "title" $navTitle "url" $pageUrl "page_title" $req.short))) }}
+        {{ end }}
+      {{ end }}
+    {{ end }}
+
+    {{ if gt (len $advancementItems) 0 }}
+      {{ $navGroups = $navGroups | append (dict "group_title" "Advancement & Review" "items" $advancementItems) }}
+    {{ end }}
+
+    {{ $extendedUrl := printf "%sextended-learning/" $section.RelPermalink }}
+    {{ $navGroups = $navGroups | append (dict
+      "group_title" "Beyond the Rank"
+      "items" (slice (dict "title" "Extended Learning" "url" $extendedUrl "page_title" "Extended Learning"))
+    ) }}
+
+    {{ $guideNav = $navGroups }}
+  {{ else if $badgeData }}
+    {{ $navGroups := slice }}
+    {{ $navGroups = $navGroups | append (dict
+      "group_title" "Getting Started"
+      "items" (slice (dict "title" "Introduction & Overview" "url" $section.RelPermalink "page_title" "Introduction & Overview"))
+    ) }}
+
+    {{ $lastGroupTitle := "" }}
+    {{ $currentGroupItems := slice }}
+    {{ $pageMap := partial "drg/guide-page-map.html" $section }}
+
+    {{ range $badgeData.requirements }}
+      {{ $req := . }}
+      {{ $subreqs := $req.subrequirements | default slice }}
+      {{ $parentReqPage := $section.GetPage (printf "req%s" $req.req_id) }}
+
+      {{ if and (gt (len $subreqs) 0) (not $parentReqPage) }}
+        {{/* Each letter tries its own dedicated reqNa.md first. Failing
+          that, it may be covered by a MERGED page instead -- one whose
+          own req_number front matter exactly equals this letter's path
+          (e.g. req5ef.md has req_number "5e", covering letters e and f).
+          Only the merged page's OWN first letter matches that way; a
+          later letter in the same merged group (e.g. "f") has no page
+          whose req_number is "5f", so it falls back to whichever page
+          resolved the immediately preceding letter ("e"'s req5ef.md) --
+          mirrors the inheritance merit-badges/requirement-node.html uses
+          for the same shape. Processing letters in order and carrying
+          $lastResolvedPage forward is what keeps fire-safety's req5
+          (three separate merged groups: req5ab, req5ef, req5hi, plus
+          dedicated req5c.md/req5d.md/req5g.md between them) from
+          bleeding one group's page into another's letters -- a single
+          "does req_number start with this requirement's bare id" scan
+          can't tell those groups apart, and worse, also matches every
+          already-dedicated sibling page (req3a.md's req_number "3a"
+          starts with "3" too), which broke badges where every letter
+          already has its own page. This stays local to resolve-nav.html
+          rather than calling mbu's req-guide-lookup.html/
+          req-guide-fragment.html, per CONTRACT.md's split -- this
+          partial already routes directly against page existence/front
+          matter (the reqN.md check above), it was never node-dict-pure
+          to begin with. */}}
+        {{ $lastResolvedPage := "" }}
+        {{ range $subreqs }}
+          {{ $dotsRemoved := replace .path "." "" }}
+          {{ $pageUrl := printf "%sreq%s/" $section.RelPermalink $dotsRemoved }}
+          {{ $reqPage := $section.GetPage (printf "req%s" $dotsRemoved) }}
+          {{ $cleanTitle := .text | truncate 40 }}
+          {{ $gTitle := printf "%s. Requirement %s" $req.req_id $req.req_id }}
+          {{ if $reqPage }}
+            {{ $cleanTitle = $reqPage.Title }}
+            {{ with $reqPage.Params.group_title }}{{ $gTitle = . }}{{ end }}
+            {{ $lastResolvedPage = $reqPage }}
+          {{ else }}
+            {{ $exactMatch := "" }}
+            {{ range $section.RegularPages }}
+              {{ if and (not $exactMatch) (eq .Params.req_number $dotsRemoved) }}
+                {{ $exactMatch = . }}
+              {{ end }}
+            {{ end }}
+            {{ $merged := $exactMatch | default $lastResolvedPage }}
+            {{ with $merged }}
+              {{ $pageUrl = .RelPermalink }}
+              {{ range $id := .Fragments.Identifiers }}
+                {{ if or (eq $id (printf "requirement-%s" $dotsRemoved)) (strings.HasPrefix $id (printf "requirement-%s-" $dotsRemoved)) }}
+                  {{ $pageUrl = printf "%s#%s" $merged.RelPermalink $id }}
+                {{ end }}
+              {{ end }}
+              {{ with .Params.group_title }}{{ $gTitle = . }}{{ end }}
+              {{ $lastResolvedPage = $merged }}
+            {{ end }}
+          {{ end }}
+          {{ $navTitle := printf "%s %s" .req_id $cleanTitle }}
+          {{ if eq $gTitle $lastGroupTitle }}
+            {{ $currentGroupItems = $currentGroupItems | append (dict "title" $navTitle "url" $pageUrl "page_title" $cleanTitle) }}
+          {{ else }}
+            {{ if gt (len $currentGroupItems) 0 }}
+              {{ $navGroups = $navGroups | append (dict "group_title" $lastGroupTitle "items" $currentGroupItems) }}
+            {{ end }}
+            {{ $lastGroupTitle = $gTitle }}
+            {{ $currentGroupItems = slice (dict "title" $navTitle "url" $pageUrl "page_title" $cleanTitle) }}
+          {{ end }}
+          {{ with .subrequirements }}
+            {{ range partial "drg/nav-descendants.html" (dict "pages" $pageMap "reqs" . "level" 3 "prefix" "") }}
+              {{ $currentGroupItems = $currentGroupItems | append . }}
+            {{ end }}
+          {{ end }}
+        {{ end }}
+      {{ else }}
+        {{ $dotsRemoved := replace $req.path "." "" }}
+        {{ $pageUrl := printf "%sreq%s/" $section.RelPermalink $dotsRemoved }}
+        {{ $reqPage := $parentReqPage | default ($section.GetPage (printf "req%s" $dotsRemoved)) }}
+        {{ $cleanTitle := $req.text | truncate 40 }}
+        {{ $gTitle := printf "%s. Requirement %s" $req.req_id $req.req_id }}
+        {{ with $reqPage }}
+          {{ $cleanTitle = .Title }}
+          {{ with .Params.group_title }}{{ $gTitle = . }}{{ end }}
+        {{ end }}
+        {{ $navTitle := printf "%s. %s" $req.req_id $cleanTitle }}
+        {{ if eq $gTitle $lastGroupTitle }}
+          {{ $currentGroupItems = $currentGroupItems | append (dict "title" $navTitle "url" $pageUrl "page_title" $cleanTitle) }}
+        {{ else }}
+          {{ if gt (len $currentGroupItems) 0 }}
+            {{ $navGroups = $navGroups | append (dict "group_title" $lastGroupTitle "items" $currentGroupItems) }}
+          {{ end }}
+          {{ $lastGroupTitle = $gTitle }}
+          {{ $currentGroupItems = slice (dict "title" $navTitle "url" $pageUrl "page_title" $cleanTitle) }}
+        {{ end }}
+        {{ $below := slice }}
+        {{ with $subreqs }}
+          {{ $below = partial "drg/nav-descendants.html" (dict "pages" $pageMap "reqs" . "level" 2 "prefix" "") }}
+        {{ end }}
+        {{/* An option page can be named after its option
+          (req4-option-a.md) with a slug the data does not have: list it
+          under its number. */}}
+        {{ $listed := slice }}
+        {{ range $below }}{{ $listed = $listed | append .url }}{{ end }}
+        {{ range $section.RegularPages.ByTitle }}
+          {{ $name := cond (eq .File.TranslationBaseName "index") (path.Base .File.Dir) .File.TranslationBaseName }}
+          {{ if and (strings.HasPrefix $name (printf "req%s-" $req.req_id)) (not (in $listed .RelPermalink)) (ne .RelPermalink $pageUrl) }}
+            {{ $below = $below | append (dict "title" .Title "page_title" .Title "url" .RelPermalink "marker" "" "level" 2) }}
+          {{ end }}
+        {{ end }}
+        {{ range $below }}{{ $currentGroupItems = $currentGroupItems | append . }}{{ end }}
+      {{ end }}
+    {{ end }}
+
+    {{ if gt (len $currentGroupItems) 0 }}
+      {{ $navGroups = $navGroups | append (dict "group_title" $lastGroupTitle "items" $currentGroupItems) }}
+    {{ end }}
+
+    {{ $extendedUrl := printf "%sextended-learning/" $section.RelPermalink }}
+    {{ $navGroups = $navGroups | append (dict
+      "group_title" "Beyond the Badge"
+      "items" (slice (dict "title" "Extended Learning" "url" $extendedUrl "page_title" "Extended Learning"))
+    ) }}
+
+    {{ $guideNav = $navGroups }}
+  {{ end }}
+{{ end }}
+
+{{ return $guideNav }}

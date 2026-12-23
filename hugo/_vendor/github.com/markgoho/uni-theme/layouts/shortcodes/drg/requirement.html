@@ -42,6 +42,8 @@
 {{ $resolved := partial "drg/requirement-text.html" (dict "page" $.Page "number" $number "req_path" ($.Get "req_path") "children" $children "text" ($.Inner | strings.TrimSpace)) }}
 {{ $isLead := $resolved.is_lead }}
 {{ $text := $resolved.text }}
+{{/* The official text can already name the option ("Option A—Triathlon."). */}}
+{{ if and $option (strings.Contains (lower $text) (lower $option)) }}{{ $option = "" }}{{ end }}
 {{ if $text }}
 {{ if $isLead }}
   {{ $class = printf "%s req-requirement--lead" $class }}

@@ -6,7 +6,9 @@
 {{- $resolved := partial "drg/requirement-text.html" (dict "page" .Page "number" $number "req_path" (.Get "req_path") "children" (eq (printf "%v" ($.Get "children")) "true") "text" (.Inner | strings.TrimSpace)) -}}
 {{- with $resolved.text -}}
   {{- $text := partial "text/markdown-text.md" (dict "text" . "text_format" ($.Get "text_format" | default "markdown")) -}}
-  {{- with $.Get "option" }}{{ $text = printf "%s **%s**" $text . }}{{ end -}}
+  {{- $option := $.Get "option" -}}
+  {{- if and $option (strings.Contains (lower $resolved.text) (lower $option)) }}{{ $option = "" }}{{ end -}}
+  {{- with $option }}{{ $text = printf "%s **%s**" $text . }}{{ end -}}
   {{- $label := cond (ne $number "") (printf "%s." $number) "" -}}
 {{ partial "drg/blockquote.md" (dict "label" $label "body" $text "inline" true) }}
 {{- end -}}

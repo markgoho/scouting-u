@@ -87,6 +87,7 @@
   {{ partial "drg/sidebar.html" (dict
     "page" .
     "guide_nav" $guideNav
+    "worksheets" $navData.worksheets
     "print_page" $printPage
     "audience" $audience) }}
 
@@ -157,12 +158,9 @@
       var sidebar = document.querySelector(".req-sidebar-wrap");
       var active = document.querySelector(".req-nav__link--active");
       if (sidebar && active) {
-        var top =
-          active.offsetTop -
-          sidebar.offsetTop -
-          sidebar.clientHeight / 2 +
-          active.clientHeight / 2;
-        sidebar.scrollTop = Math.max(0, top);
+        var row = active.getBoundingClientRect();
+        var box = sidebar.getBoundingClientRect();
+        sidebar.scrollTop += row.top - box.top - (box.height - row.height) / 2;
       }
     });
   </script>
