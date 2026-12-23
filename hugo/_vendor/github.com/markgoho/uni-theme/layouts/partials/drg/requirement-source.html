@@ -1,0 +1,20 @@
+{{- /* drg/requirement-source.html
+
+  Hook: resolves the verbatim text for a drg/requirement shortcode whose
+  .Inner is empty (mbu#392). The theme default returns "": the theme
+  never does a site-specific data lookup (CONTRACT.md, node-dict split),
+  so with the default an empty shortcode renders nothing, as before. A
+  consumer that keeps requirement text in its own data overrides this
+  file with a lookup (mbu: walk hugo.Data "merit-badges" <badge slug>
+  by path), and its content then quotes requirements by number alone.
+
+  Params (dict):
+    page     - the guide Page the shortcode is on
+    number   - the shortcode's number param ("6a")
+    req_path - the shortcode's req_path param ("6.a"), "" when not given
+    children - bool, the shortcode's children="true": append the
+               requirement's subrequirements to its text (as Markdown)
+
+  Returns: the requirement's text, or "".
+*/ -}}
+{{- return "" -}}

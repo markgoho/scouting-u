@@ -63,15 +63,20 @@
             that item's title even with no leading number (scouting-u's
             rank-derived singletons: group_title and item title are both
             $req.short, so they're always identical) -- the numbered
-            case is left to the guard below unchanged (191ad0c). */}}
+            case is left to the guard below (191ad0c), which hides the
+            header because the item shows the same number. A sole
+            LETTERED item ("a Triathlon Roadmap") does not show it, so
+            that group keeps its header. */}}
           {{ $soleTitle := "" }}
+          {{ $soleIsLettered := false }}
           {{ if eq (len .items) 1 }}
             {{ $only := index .items 0 }}
             {{ $onlyClean := replaceRE $prefixRE "" $only.title }}
             {{ $soleTitle = cond (findRE $markerRE $onlyClean) (replaceRE $markerRE "$2" $onlyClean) $onlyClean }}
+            {{ $soleIsLettered = gt (len (findRE `^[a-zA-Z]\.?\s` $onlyClean)) 0 }}
           {{ end }}
           {{ $groupLabel := "" }}
-          {{ if and .group_title (or (gt (len .items) 1) (not (findRE `^[0-9]` .group_title))) }}
+          {{ if and .group_title (or (gt (len .items) 1) $soleIsLettered (not (findRE `^[0-9]` .group_title))) }}
             {{ $groupLabel = partial "text/group-label.html" (dict "label" .group_title "numbers" $groupMarkers "title" $soleTitle) }}
           {{ end }}
           {{ with $groupLabel }}
@@ -181,13 +186,15 @@
               {{ end }}
             {{ end }}
             {{ $soleTitle := "" }}
+            {{ $soleIsLettered := false }}
             {{ if eq (len .items) 1 }}
               {{ $only := index .items 0 }}
               {{ $onlyClean := replaceRE $prefixRE "" $only.title }}
               {{ $soleTitle = cond (findRE $markerRE $onlyClean) (replaceRE $markerRE "$2" $onlyClean) $onlyClean }}
+              {{ $soleIsLettered = gt (len (findRE `^[a-zA-Z]\.?\s` $onlyClean)) 0 }}
             {{ end }}
             {{ $groupLabel := "" }}
-            {{ if and .group_title (or (gt (len .items) 1) (not (findRE `^[0-9]` .group_title))) }}
+            {{ if and .group_title (or (gt (len .items) 1) $soleIsLettered (not (findRE `^[0-9]` .group_title))) }}
               {{ $groupLabel = partial "text/group-label.html" (dict "label" .group_title "numbers" $groupMarkers "title" $soleTitle) }}
             {{ end }}
             {{ with $groupLabel }}

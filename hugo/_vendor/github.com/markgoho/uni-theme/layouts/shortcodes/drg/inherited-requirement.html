@@ -23,7 +23,9 @@
   Params:
   number       - requirement number, e.g. "6.a"
   topic        - the child's own (possibly bare) text; falls back to
-                 .Inner if omitted
+                 .Inner, then to the drg/requirement-source.html hook
+                 (number, req_path), so a self-closed shortcode on a
+                 consumer with a data lookup keeps no copy of either text
   parent_text  - the parent requirement's verbatim text, pre-resolved by
                  the calling site. When omitted, the drg/parent-text.html
                  hook resolves it (theme default: "", so the topic shows
@@ -35,6 +37,7 @@
 */}}
 {{- $number := .Get "number" -}}
 {{- $topic := .Get "topic" | default (.Inner | strings.TrimSpace) -}}
+{{- if not $topic }}{{ $topic = partial "drg/requirement-source.html" (dict "page" .Page "number" $number "req_path" (.Get "req_path" | default "") "children" false) | strings.TrimSpace }}{{ end -}}
 {{- $parentText := .Get "parent_text" | default (partial "drg/parent-text.html" (dict "page" .Page "number" $number "req_path" (.Get "req_path" | default ""))) | strings.TrimSpace -}}
 {{- $textFormat := .Get "text_format" | default "markdown" -}}
 

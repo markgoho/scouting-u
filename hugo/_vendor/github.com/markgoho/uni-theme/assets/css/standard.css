@@ -1153,7 +1153,7 @@ html.theme-v2:not([data-js]) .req-card:has(> .req-card__panel > .req-card__heade
 
 .theme-v2 .req-nav__item--lettered .req-nav__link,
 .theme-v2 .req-mobile-nav__item--lettered .req-mobile-nav__link {
-  padding-inline-start: 0.5rem;
+  padding-inline-start: 1.5rem;
 }
 
 .theme-v2 .req-nav__marker,
