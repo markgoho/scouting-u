@@ -19,6 +19,13 @@
   </nav>
 </div>
 <div class="footer__bottom">
+  {{ with .Site.Params.theme.feedback }}
+    {{ if .endpoint }}
+      <button type="button" class="footer__feedback" data-feedback-open hidden>
+        Report a problem or share an idea
+      </button>
+    {{ end }}
+  {{ end }}
   <div class="footer__copyright">
     &copy; {{ now.Year }} {{ with .Site.Params.theme.siteTitle }}{{ . }}{{ end }}
   </div>

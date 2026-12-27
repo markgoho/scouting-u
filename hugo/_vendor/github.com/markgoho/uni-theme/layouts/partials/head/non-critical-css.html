@@ -2,6 +2,7 @@
 {{ $nonCriticalCSS := slice
   (resources.Get "css/non-critical.css")
   (resources.Get "css/components/icon.css")
+  (resources.Get "css/components/feedback.css")
   | resources.Concat "css/non-critical-bundle.css"
   | resources.Minify
   | resources.Fingerprint

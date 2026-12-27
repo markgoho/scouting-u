@@ -254,6 +254,44 @@
   font-size: 0.9375rem;
 }
 
+/* The breadcrumb, and the button that opens the feedback form. */
+.page-head__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.page-head__top > .breadcrumb {
+  min-inline-size: 0;
+}
+
+.page-head__feedback {
+  flex: none;
+  white-space: nowrap;
+}
+
+.page-head__feedback-short {
+  display: none;
+}
+
+@media (max-width: 39.99rem) {
+  .page-head__feedback-long {
+    display: none;
+  }
+
+  .page-head__feedback-short {
+    display: inline;
+  }
+}
+
+/* The form cannot be sent without script. */
+@media (scripting: none) {
+  .page-head__feedback {
+    display: none;
+  }
+}
+
 .page-head .breadcrumb__link {
   color: var(--on-accent-container);
 }
@@ -326,6 +364,15 @@
 
 .page-head__tabs a:hover {
   color: var(--on-surface);
+}
+
+/* The scrolling row clips whatever sits outside it, so the site-wide
+   ring (outside the link) would show only its two sides, as stray bars
+   between the tabs. Draw it inside the tab. */
+.page-head__tabs a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: var(--radius-sm);
 }
 
 .page-head__tabs a[aria-current="page"] {
@@ -971,6 +1018,7 @@ html.theme-v2:not([data-js]) .req-card:has(> .req-card__panel > .req-card__heade
 
 @media print {
   .page-head__tabs,
+  .page-head__feedback,
   .page-head .breadcrumb {
     display: none;
   }
@@ -2872,6 +2920,7 @@ html.theme-v2 .search__more:focus-visible {
       .footer,
       .page-head .breadcrumb,
       .page-head__tabs,
+      .page-head__feedback,
       .page-head__actions,
       .page-search,
       .req-jump,
