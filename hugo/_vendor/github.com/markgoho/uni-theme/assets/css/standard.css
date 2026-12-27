@@ -328,6 +328,15 @@
   color: var(--on-surface);
 }
 
+/* The scrolling row clips whatever sits outside it, so the site-wide
+   ring (outside the link) would show only its two sides, as stray bars
+   between the tabs. Draw it inside the tab. */
+.page-head__tabs a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: var(--radius-sm);
+}
+
 .page-head__tabs a[aria-current="page"] {
   border-block-end-color: var(--accent);
   color: var(--on-accent-container);
