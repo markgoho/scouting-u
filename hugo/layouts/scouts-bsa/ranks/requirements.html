@@ -13,7 +13,14 @@
 {{ define "main" }}
   {{ $award := .Parent }}
   {{ $rank := index (index hugo.Data.ranks "scouts-bsa") $award.File.ContentBaseName }}
+  {{/* An earlier edition (content/scouts-bsa/ranks/_content.gotmpl) is this
+    same page with that edition's text. The guide covers the current one. */}}
+  {{ $edition := .Params.edition | default "" }}
   {{ $guide := $award.GetPage "guide" }}
+  {{ if $edition }}
+    {{ $rank = index hugo.Data "rank-editions" $edition $award.File.ContentBaseName }}
+    {{ $guide = "" }}
+  {{ end }}
   {{ $n := len $rank.requirements }}
 
   {{ $jump := slice }}
@@ -39,14 +46,16 @@
     {{ partial "req-jump.html" (dict "items" $jump "meta" $railMeta) }}
 
     <div class="req-main">
+      {{ partial "scouts-bsa/ranks/version-switch.html" (dict "slug" $award.File.ContentBaseName "award" $award "edition" $edition) }}
       {{ partial "req-key.html" (dict "brief" true) }}
       {{ with $rank.header }}<p class="req-page-note">{{ . | safeHTML }}</p>{{ end }}
 
       {{/* Search results name the award from this, not the page's h1
         ("First Class Requirements"); search.ts adds "Rank". */}}
       <span data-pagefind-meta="title" hidden>{{ $rank.title }}</span>
-      <div class="rank-requirements" data-pagefind-body>
-        <h2 class="req-main__heading">Requirements</h2>
+      {{/* Search finds the current requirements only. */}}
+      <div class="rank-requirements"{{ if not $edition }} data-pagefind-body{{ end }}>
+        <h2 class="req-main__heading">{{ with $edition }}{{ . }} requirements{{ else }}Requirements{{ end }}</h2>
 
         <ol class="req-timeline">
           {{ range $rank.requirements }}
@@ -77,5 +86,5 @@
 {{ define "footer-scripts" }}
   {{ $deepLinkTS := resources.Get "ts/deep-link.ts" | js.Build (dict "minify" true) }}
   <script>{{ $deepLinkTS.Content | safeJS }}</script>
-  {{ partial "json-ld/rank-requirements.html" . }}
+  {{ if .Params.edition }}{{ partial "json-ld/breadcrumb-auto.html" . }}{{ else }}{{ partial "json-ld/rank-requirements.html" . }}{{ end }}
 {{ end }}

@@ -1,0 +1,15 @@
+{{- /* drg/badge-data.html
+
+  Hook: the badge data a guide's page list (drg/derive-nav.html) is built
+  from. The theme default is the current data, hugo.Data "merit-badges"
+  <slug>. A consumer whose guide still covers an earlier edition of the
+  requirements overrides this file, so the list matches the guide's pages.
+
+  Params: the badge slug (string).
+  Returns: the badge's data, or "".
+*/ -}}
+{{- $data := "" -}}
+{{- with index hugo.Data "merit-badges" -}}
+  {{- with index . $ -}}{{- $data = . -}}{{- end -}}
+{{- end -}}
+{{- return $data -}}

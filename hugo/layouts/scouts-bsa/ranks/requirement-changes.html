@@ -1,0 +1,58 @@
+{{/* /scouts-bsa/ranks/<slug>/requirements/<year>/changes/: what changed in the
+  requirements since that year. Pages come from
+  content/scouts-bsa/ranks/_content.gotmpl. */}}
+{{ define "html-class" }}theme-v2{{ end }}
+
+{{ define "main-class" }}req-page-main{{ end }}
+
+{{ define "main" }}
+  {{ $award := .Parent }}
+  {{ $slug := $award.File.ContentBaseName }}
+  {{ $year := .Params.edition }}
+  {{ $rank := index (index hugo.Data.ranks "scouts-bsa") $slug }}
+  {{ $raw := (index hugo.Data "rank-changes" $year $slug).rows }}
+  {{ $rows := partial "req-change-rows.html" (dict "rows" $raw "url" ($award.GetPage "requirements").RelPermalink) }}
+
+  {{/* Requirements that read the same go in one line at the end, unless only
+    their number changed. */}}
+  {{ $changed := slice }}
+  {{ $same := slice }}
+  {{ $jump := slice }}
+  {{ range $i, $row := $rows }}
+    {{ $hasChange := (index $raw $i).has_change }}
+    {{ if or $hasChange (ne $row.label $row.from) }}
+      {{ $changed = $changed | append $row }}
+      {{ $what := "Changed" }}
+      {{ if eq $row.status "added" }}{{ $what = "New" }}
+      {{ else if eq $row.status "removed" }}{{ $what = "Removed" }}
+      {{ else if not $hasChange }}{{ $what = printf "Was %s" $row.from }}{{ end }}
+      {{ $jump = $jump | append (dict "marker" ($row.label | default $row.from) "label" $what "href" (printf "#%s" $row.id)) }}
+    {{ else }}
+      {{ $same = $same | append $row.label }}
+    {{ end }}
+  {{ end }}
+
+  {{ partial "page-head.html" (dict
+    "page" .
+    "title" $rank.title
+    "accent" "Requirements"
+    "tabs" (partial "award-tabs.html" (dict "award" $award "active" "requirements"))
+    "tabs_label" $rank.title
+  ) }}
+
+  <div class="req-page">
+    {{ partial "req-jump.html" (dict "items" $jump "label" "Jump to a change") }}
+
+    <div class="req-main">
+      {{ partial "scouts-bsa/ranks/version-switch.html" (dict "slug" $slug "award" $award "edition" $year "compare" true) }}
+      {{ partial "req-changes.html" (dict "rows" $changed) }}
+      {{ with $same }}
+        <p class="req-versions__text">{{ cond (eq (len .) 1) "Requirement" "Requirements" }} {{ delimit . ", " " and " }} ask for the same as in {{ $year }}.</p>
+      {{ end }}
+    </div>
+  </div>
+{{ end }}
+
+{{ define "footer-scripts" }}
+  {{ partial "json-ld/breadcrumb-auto.html" . }}
+{{ end }}

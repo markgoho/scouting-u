@@ -37,6 +37,7 @@
   <div class="req-page req-page--guide req-page--print">
     <article class="req-content">
       <p class="req-print-header__url">{{ $guidePage.Permalink }}</p>
+      {{ partial "drg/print-notice.html" $guidePage }}
 
       {{ $prefixRE := `^(Req|Requirement) [0-9A-Za-z]+([–-][0-9A-Za-z]+)? — ` }}
       {{ $markerRE := `^([0-9]+(?:\.[0-9a-zA-Z]+)*\.?|[a-zA-Z]\.?|[0-9]+[a-zA-Z]\.?)\s+(.*)$` }}

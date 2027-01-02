@@ -37,5 +37,8 @@ The one-line label for a Rank Requirement — curated by this project, seeded fr
 _Avoid_: short (field name only), title, label (unqualified); calling it official
 
 **Rank Version**:
-A dated snapshot of a Rank's requirements, identified by `version_id` and `version_effective_date`. Only the active version is stored — no historical `versions[]`, no version-switcher UI. Identifier-vs-display-label vocabulary is deliberately not defined yet; nothing in the product surfaces a human-readable version label today, so that naming question waits for the version-switcher fog item to graduate.
+A dated snapshot of a Rank's requirements as the API identifies it, by `version_id` and `version_effective_date`. The API changes text within a version, so it does not say whether the text is current.
+
+**Edition**:
+A Rank's requirements as they stood in one calendar year, named by that year ("2026"). Readers see the current edition by default and can switch to earlier ones, which the site keeps only for Ranks whose text changed (ADR 0015).
 _Avoid_: Version (unqualified)

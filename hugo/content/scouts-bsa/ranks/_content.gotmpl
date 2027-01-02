@@ -1,0 +1,32 @@
+{{/* A page for each earlier edition of a rank's requirements
+  (hugo/data/rank-editions/<year>/<slug>.json), and one for what has changed
+  since (hugo/data/rank-changes/, built before the site). */}}
+{{ $changes := index hugo.Data "rank-changes" | default dict }}
+{{ range $year, $ranks := index hugo.Data "rank-editions" | default dict }}
+  {{ range $slug, $rank := $ranks }}
+    {{ $requirements := printf "/scouts-bsa/ranks/%s/requirements/" $slug }}
+    {{/* The current requirements are the page for search engines to show. */}}
+    {{ $.AddPage (dict
+      "path" (printf "%s/requirements-%s" $slug $year)
+      "title" (printf "%s Requirements (%s)" $rank.title $year)
+      "url" (printf "%s%s/" $requirements $year)
+      "layout" "requirements"
+      "outputs" (slice "html")
+      "params" (dict
+        "edition" $year
+        "description" (printf "The %s requirements for the %s rank, for Scouts who started work on it before January 1, %s." $year $rank.title $rank.edition.next)
+        "canonical_override" $requirements)
+      "sitemap" (dict "disable" true)) }}
+    {{ if index $changes $year $slug }}
+      {{ $.AddPage (dict
+        "path" (printf "%s/requirements-%s-changes" $slug $year)
+        "title" (printf "What Changed in %s Since %s" $rank.title $year)
+        "url" (printf "%s%s/changes/" $requirements $year)
+        "layout" "requirement-changes"
+        "outputs" (slice "html")
+        "params" (dict
+          "edition" $year
+          "description" (printf "What changed in the %s rank requirements since %s, word by word." $rank.title $year))) }}
+    {{ end }}
+  {{ end }}
+{{ end }}

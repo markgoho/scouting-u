@@ -1,0 +1,23 @@
+{{/* req-changes.html
+
+  What changed between two editions of an award's requirements, one card per
+  top-level requirement, in the later edition's order. Removed words are
+  <del>, added words <ins>. The consumer computes the comparison; this only
+  renders it.
+
+  Params (dict):
+  rows - slice of change rows                                     (required)
+         status   - "same" | "titled" | "changed" | "added" | "removed"
+                    ("titled": the later edition only added a title)
+         id       - id for the card, a jump list's target         (optional)
+         label    - its number now ("4b"), "" when removed
+         from     - its number before, "" when added
+         heading  - replaces "Requirement <number>", for text that has no
+                    number (an official note)                     (optional)
+         url      - link to the requirement in the later edition  (optional)
+         parts    - slice of {op, text}, op "=" | "-" | "+"
+         children - slice of change rows
+*/}}
+<ol class="req-changes">
+  {{ range .rows }}{{ partial "req-change-item.html" (dict "row" . "depth" 1) }}{{ end }}
+</ol>

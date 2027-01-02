@@ -1,0 +1,201 @@
+/* ------------------------------------------------------------------ */
+/* Edition switch (partials/req-versions.html) and the comparison of    */
+/* two editions (partials/req-changes.html)                             */
+/* ------------------------------------------------------------------ */
+
+.req-versions {
+  max-inline-size: 78ch;
+  margin-block: 0 var(--space-s);
+}
+
+.req-versions__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs) var(--space-s);
+}
+
+.req-versions__list {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-3xs);
+  margin: 0;
+  padding: var(--space-3xs);
+  list-style: none;
+  background: var(--surface-sunken);
+  border-radius: var(--radius-full);
+}
+
+.req-versions__link {
+  display: block;
+  padding: var(--space-3xs) var(--space-s);
+  border-radius: var(--radius-full);
+  color: var(--on-surface);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+
+  &:hover {
+    background: var(--accent-wash-strong);
+  }
+
+  &[aria-current] {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+}
+
+.req-versions__note {
+  font-weight: var(--font-weight-regular);
+  font-size: var(--step--1);
+}
+
+.req-versions__compare {
+  padding-block: var(--space-3xs);
+  color: var(--accent);
+  font-weight: var(--font-weight-semibold);
+
+  &[aria-current] {
+    color: var(--on-surface);
+    text-decoration: none;
+  }
+}
+
+.req-versions__text {
+  max-inline-size: 78ch;
+  margin-block: var(--space-2xs);
+  line-height: var(--line-height-relaxed);
+}
+
+.req-changes,
+.req-change__children {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.req-changes {
+  display: grid;
+  gap: var(--space-s);
+  max-inline-size: 78ch;
+}
+
+.req-change--top {
+  scroll-margin-top: var(--space-m);
+  padding: var(--space-s);
+  background: var(--surface-raised);
+  border: 1px solid var(--card-border-subtle);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+}
+
+.req-change__children {
+  display: grid;
+  gap: var(--space-s);
+  margin-block-start: var(--space-s);
+  padding-inline-start: var(--space-s);
+  border-inline-start: 2px solid var(--outline-variant);
+}
+
+.req-change__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.req-change__number {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--step-0);
+  font-weight: var(--font-weight-bold);
+  color: var(--on-surface);
+}
+
+h2.req-change__number {
+  font-size: var(--step-1);
+}
+
+.req-change__tag {
+  padding-inline: var(--space-2xs);
+  border-radius: var(--radius-full);
+  background: var(--surface-sunken);
+  color: var(--on-surface);
+  font-size: var(--step--1);
+  font-weight: var(--font-weight-semibold);
+}
+
+.req-change__tag--added {
+  background: var(--accent-container);
+  color: var(--on-accent-container);
+}
+
+.req-change__tag--removed {
+  background: var(--error-container);
+  color: var(--on-error-container);
+}
+
+.req-change__text {
+  margin-block: var(--space-3xs) 0;
+  line-height: var(--line-height-relaxed);
+  overflow-wrap: anywhere;
+}
+
+/* The line under the switch is the key to these two. */
+.req-change__text,
+.req-versions__text {
+  & ins,
+  & del {
+    padding-inline: 0.15em;
+    border-radius: var(--radius-sm);
+    box-decoration-break: clone;
+  }
+
+  & ins {
+    background: var(--accent-wash-strong);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  & del {
+    background: color-mix(in oklab, var(--error-container) 60%, transparent);
+    text-decoration: line-through;
+  }
+}
+
+/* Context only: nothing in this requirement's own words changed. */
+.req-change--same > .req-change__text,
+.req-change--titled > .req-change__text {
+  color: var(--on-surface-muted);
+}
+
+/* Everything under a new or removed requirement is new or removed too, so its
+   children need no tag, and number and text share a line. */
+.req-change--added .req-change--added,
+.req-change--removed .req-change--removed {
+  display: grid;
+  grid-template-columns: min-content 1fr;
+  column-gap: var(--space-2xs);
+  align-items: baseline;
+
+  & .req-change__tag {
+    display: none;
+  }
+
+  & > .req-change__text {
+    margin: 0;
+  }
+
+  & > .req-change__children {
+    grid-column: 1 / -1;
+  }
+}
+
+.req-change--added .req-change__children,
+.req-change--removed .req-change__children {
+  gap: var(--space-3xs);
+}
+
+.req-change__number {
+  white-space: nowrap;
+}
