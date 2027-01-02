@@ -1,0 +1,34 @@
+{{/* req-change-item.html -- one row of req-changes.html and its children.
+  Params (dict): row, depth. */}}
+{{ $row := .row }}
+{{ $number := $row.label | default $row.from }}
+{{ $moved := and $row.label $row.from (ne $row.label $row.from) }}
+<li class="req-change req-change--{{ $row.status }}{{ if eq .depth 1 }} req-change--top{{ end }}"{{ with $row.id }} id="{{ . }}"{{ end }}>
+  <div class="req-change__head">
+    {{ $name := $number }}
+    {{ with $row.url }}{{ $name = printf `<a href="%s">%s</a>` . $number | safeHTML }}{{ end }}
+    {{ if eq .depth 1 }}
+      <h2 class="req-change__number">{{ with $row.heading }}{{ . }}{{ else }}Requirement {{ $name }}{{ end }}</h2>
+    {{ else }}
+      <span class="req-change__number">{{ $name }}</span>
+    {{ end }}
+    {{ if eq $row.status "added" }}<span class="req-change__tag req-change__tag--added">New</span>
+    {{ else if eq $row.status "removed" }}<span class="req-change__tag req-change__tag--removed">Removed</span>
+    {{ else if eq $row.status "changed" }}<span class="req-change__tag">Reworded</span>
+    {{ end }}
+    {{ if $moved }}<span class="req-change__tag">Was {{ $row.from }}</span>{{ end }}
+  </div>
+  <p class="req-change__text">
+    {{- range $i, $part := $row.parts -}}
+      {{- if $i }} {{ end -}}
+      {{- if eq $part.op "-" }}<del>{{ $part.text }}</del>
+      {{- else if eq $part.op "+" }}<ins>{{ $part.text }}</ins>
+      {{- else }}{{ $part.text }}{{ end -}}
+    {{- end -}}
+  </p>
+  {{ with $row.children }}
+    <ol class="req-change__children">
+      {{ range . }}{{ partial "req-change-item.html" (dict "row" . "depth" (add $.depth 1)) }}{{ end }}
+    </ol>
+  {{ end }}
+</li>

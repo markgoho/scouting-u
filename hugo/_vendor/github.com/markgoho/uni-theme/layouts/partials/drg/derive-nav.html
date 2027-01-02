@@ -40,10 +40,7 @@
 
   {{ $badgeData := "" }}
   {{ with $badgeSlug }}
-    {{ if isset hugo.Data "merit-badges" }}
-      {{ $meritBadges := index hugo.Data "merit-badges" }}
-      {{ $badgeData = index $meritBadges . }}
-    {{ end }}
+    {{ $badgeData = partial "drg/badge-data.html" . }}
   {{ end }}
 
   {{ if $rankData }}

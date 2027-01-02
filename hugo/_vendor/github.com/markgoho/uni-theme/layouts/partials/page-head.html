@@ -1,7 +1,8 @@
 {{/* page-head.html
 
   The head band every page starts with. Renders, in this order: the
-  breadcrumb, the title (with an optional flag beside it), the meta
+  breadcrumb (with the "Give feedback" button at its end, on a site that
+  has the feedback form), the title (with an optional flag beside it), the meta
   line, the lede, `body`, the search field, `actions`, the picture and
   the tab row. Every part but the title is optional.
 
@@ -29,7 +30,19 @@
 */}}
 <div class="page-head">
   <div class="page-head__wrap">
-    {{ partial "breadcrumb.html" .page }}
+    {{/* Not on the home page, which has no breadcrumb. */}}
+    {{ if and (not .page.IsHome) (site.Params.theme.feedback | default dict).endpoint }}
+      <div class="page-head__top">
+        {{ partial "breadcrumb.html" .page }}
+        <button type="button" class="button button-secondary page-head__feedback" data-feedback-open data-pagefind-ignore>
+          {{ partial "icon.html" (dict "name" "chat-circle-text" "size" "1.2em") }}
+          <span class="page-head__feedback-long">Give feedback</span>
+          <span class="page-head__feedback-short">Feedback</span>
+        </button>
+      </div>
+    {{ else }}
+      {{ partial "breadcrumb.html" .page }}
+    {{ end }}
     {{ $h1 := printf `<h1 class="page-head__title"%s>%s%s</h1>`
       (cond (ne (.title_vt | default "") "") (printf ` style="view-transition-name: %s"` .title_vt) "")
       (.title | htmlEscape)

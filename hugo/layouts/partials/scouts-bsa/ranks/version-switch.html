@@ -1,0 +1,43 @@
+{{/* The switch between editions at the top of a rank's requirements page, its
+  earlier editions and its "what changed" pages (uni-theme's
+  req-versions.html). Nothing for a rank with one edition.
+
+  Who may use which edition: Guide to Advancement 4.0.0.1.
+
+  Params (dict): slug, award (the rank Page), edition (the year of the earlier
+  edition this page is about, "" on the current one), compare (bool: this is
+  the "what changed" page). */}}
+{{ $slug := .slug }}
+{{ $edition := .edition | default "" }}
+{{ $compare := .compare | default false }}
+{{ $editions := index hugo.Data "rank-editions" | default dict }}
+{{ $earlier := slice }}
+{{ $current := "" }}
+{{ range $year, $ranks := $editions }}
+  {{ with index $ranks $slug }}
+    {{ $earlier = $earlier | append $year }}
+    {{ $current = .edition.next }}{{/* years come in order, so the last wins */}}
+  {{ end }}
+{{ end }}
+{{ with $earlier | collections.Reverse }}
+  {{ $requirements := ($.award.GetPage "requirements").RelPermalink }}
+  {{ $versions := slice (dict "label" $current "note" "Current" "url" $requirements "active" (and (not $edition) (not $compare))) }}
+  {{ range . }}
+    {{ $versions = $versions | append (dict "label" . "url" (printf "%s%s/" $requirements .) "active" (and (eq . $edition) (not $compare))) }}
+  {{ end }}
+  {{ $from := $edition | default (index . 0) }}
+  {{ $link := dict }}
+  {{ if index (index hugo.Data "rank-changes" | default dict) $from $slug }}
+    {{ $link = dict "label" (printf "What changed since %s" $from) "url" (printf "%s%s/changes/" $requirements $from) "active" $compare }}
+  {{ end }}
+  {{ $text := "" }}
+  {{ if $compare }}
+    {{ $text = printf "How the %s requirements differ from the %s ones: <ins>underlined words</ins> are new and <del>crossed-out words</del> are gone." $current $from }}
+  {{ else if $edition }}
+    {{ $until := index $editions $edition $slug }}
+    {{ $text = printf `<strong>These are the earlier, %s requirements.</strong> Only Scouts who started work on this rank before January 1, %s may finish with them. Everyone else uses the <a href="%s">current requirements</a>.` $edition $until.edition.next $requirements }}
+  {{ else }}
+    {{ $text = printf `Scouts who started work on this rank before January 1, %s may finish with the <a href="%s%s/">%s requirements</a> or switch to these.` $current $requirements $from $from }}
+  {{ end }}
+  {{ partial "req-versions.html" (dict "versions" $versions "compare" $link "text" $text) }}
+{{ end }}

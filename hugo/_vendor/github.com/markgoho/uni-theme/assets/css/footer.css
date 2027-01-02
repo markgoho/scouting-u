@@ -61,6 +61,22 @@
   font-size: var(--step--1);
 }
 
+.footer__feedback:not([hidden]) {
+  min-block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--on-surface);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--accent);
+  }
+}
+
 @container footer (width > 30rem) {
   .footer__nav {
     grid-template-columns: repeat(2, 1fr);

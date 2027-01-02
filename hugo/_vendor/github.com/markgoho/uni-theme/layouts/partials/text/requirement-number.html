@@ -1,0 +1,10 @@
+{{- /* text/requirement-number.html -- a requirement path as people write it:
+  "4.b.1" is "4b(1)", and a named option ("6.beef-cattle.1") keeps its name.
+  Params: the path. Returns: string. */ -}}
+{{- $out := "" -}}
+{{- range $i, $part := split . "." -}}
+  {{- if or (eq $i 0) (and (eq $i 1) (le (len $part) 2)) -}}{{- $out = print $out $part -}}
+  {{- else if gt (len $part) 4 -}}{{- $out = printf "%s %s" $out (humanize $part) -}}
+  {{- else -}}{{- $out = printf "%s(%s)" $out $part -}}{{- end -}}
+{{- end -}}
+{{- return $out -}}
