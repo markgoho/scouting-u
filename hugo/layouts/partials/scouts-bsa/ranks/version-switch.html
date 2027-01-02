@@ -3,7 +3,8 @@
   the switch for its end (uni-theme's req-version-line.html and
   req-versions.html). Nothing for a rank with one edition.
 
-  Who may use which edition: Guide to Advancement 4.0.0.1.
+  Who may use which edition: Guide to Advancement 4.0.0.1, unless the edition
+  has its own `rule` (a change made during a year, with `until`).
 
   Params (dict): slug, award (the rank Page), edition (the year of the earlier
   edition this page is about, "" on the current one), compare (bool: this is
@@ -39,11 +40,14 @@
       {{ $text = "<ins>new</ins> <del>removed</del>" }}
     {{ else if $edition }}
       {{ $until := index $editions $edition $slug }}
-      {{ $text = printf `For Scouts who started before January 1, %s. <a href="%s">See the %s version</a>` $until.edition.next $requirements $current }}
+      {{ $who := printf "For Scouts who started before January 1, %s." $until.edition.next }}
+      {{ with $until.edition.until }}{{ $who = printf "Used until %s." . }}{{ end }}
+      {{ $text = printf `%s <a href="%s">See the %s version</a>` $who $requirements $current }}
     {{ end }}
     {{ partial "req-version-line.html" (dict "label" $label "text" $text) }}
   {{ else }}
     {{ $text := printf `Scouts who started work on this rank before January 1, %s may finish with the %s requirements or switch to the %s ones. Everyone else uses the %s ones.` $current $from $current $current }}
+    {{ with (index $editions $from $slug).edition.rule }}{{ $text = . }}{{ end }}
     {{ partial "req-versions.html" (dict "versions" $versions "compare" $link "text" $text) }}
   {{ end }}
 {{ end }}
