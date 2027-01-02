@@ -689,8 +689,11 @@ html.theme-v2:not([data-js]) .req-card:has(> .req-card__panel > .req-card__heade
   color: var(--accent);
 }
 
+.theme-v2 .req-card__title-row {
+  --req-title-size: 1.625rem;
+}
+
 .theme-v2 .req-card__title {
-  font-size: 1.625rem;
   line-height: 2rem;
   font-weight: 700;
   letter-spacing: -0.015em;
@@ -699,8 +702,11 @@ html.theme-v2:not([data-js]) .req-card:has(> .req-card__panel > .req-card__heade
 
 /* A "verbatim" title is Scouting America's own sentence promoted into
    the heading slot, so it reads as official text, not as our label. */
+.theme-v2 .req-card__title-row:has(> .req-card__title--verbatim) {
+  --req-title-size: 1.125rem;
+}
+
 .theme-v2 .req-card__title--verbatim {
-  font-size: 1.125rem;
   line-height: 2rem;
   font-weight: 400;
   letter-spacing: 0;
@@ -820,15 +826,21 @@ html.theme-v2:not([data-js]) .req-card:has(> .req-card__panel > .req-card__heade
   font-weight: 700;
 }
 
+.theme-v2 .req-child__title-row {
+  --req-title-size: 1rem;
+}
+
 .theme-v2 .req-child__title {
-  font-size: 1rem;
   line-height: 1.75rem;
   font-weight: 700;
   color: var(--accent);
 }
 
+.theme-v2 .req-child__title-row:has(> .req-child__title--verbatim) {
+  --req-title-size: 1.125rem;
+}
+
 .theme-v2 .req-child__title--verbatim {
-  font-size: 1.125rem;
   font-weight: 400;
   color: var(--on-surface);
 }
@@ -866,14 +878,21 @@ html.theme-v2:not([data-js]) .req-card:has(> .req-card__panel > .req-card__heade
     block-size: 1.75rem;
   }
 
+  .theme-v2 .req-card__node-text {
+    font-size: 1.375rem;
+  }
+
+  .theme-v2 .req-card__title-row {
+    --req-title-size: 1.375rem;
+  }
+
   .theme-v2 .req-card__node-text,
   .theme-v2 .req-card__title {
-    font-size: 1.375rem;
     line-height: 1.75rem;
   }
 
-  .theme-v2 .req-card__title--verbatim {
-    font-size: 1.0625rem;
+  .theme-v2 :is(.req-card__title-row, .req-child__title-row):has(> :is(.req-card__title--verbatim, .req-child__title--verbatim)) {
+    --req-title-size: 1.0625rem;
   }
 
   /* No room to hang the number on a phone: it sits beside the heading
@@ -889,9 +908,13 @@ html.theme-v2:not([data-js]) .req-card:has(> .req-card__panel > .req-card__heade
   }
 
   .theme-v2 .req-card__text,
+  .theme-v2 .req-child__text {
+    font-size: 1.0625rem;
+  }
+
+  .theme-v2 .req-card__text,
   .theme-v2 .req-child__text,
   .theme-v2 .req-child__title--verbatim {
-    font-size: 1.0625rem;
     line-height: 1.625rem;
   }
 }
