@@ -14,7 +14,8 @@
             behavior" section. node.text_format ("markdown" | "html",
             default "markdown") is resolved once here and threads
             through to text/heading-for.html and req-text.html.
-            node.list renders via req-text.html.
+            node.list renders via req-text.html. node.change, on a
+            comparison page only, comes from req-change-nodes.html.
   variant - "rail" | "options", the variant this item renders inside
             (chosen by the parent that called req-children.html, which
             rejects any other value).
@@ -27,6 +28,7 @@
   curated short labels as scannable text) is unaffected.
 */}}
 {{ $node := .node }}
+{{ $change := $node.change | default dict }}
 {{ $variant := .variant }}
 {{ $key := partial "text/transition-key.html" (dict "path" $node.path) }}
 {{ $textFormat := $node.text_format | default "markdown" }}
@@ -41,7 +43,7 @@
 {{ end }}
 
 <li
-  class="{{ $classes }}"
+  class="{{ $classes }}{{ with $change.status }} req-child--{{ . }}{{ end }}"
   tabindex="-1"
   data-anchor="{{ $node.path }}"
   data-content-name="{{ $node.content_name }}"
@@ -70,14 +72,22 @@
         id="{{ $node.path }}"
         class="req-child__title{{ if or $heading.hidden $hideChildTitles }} visually-hidden{{ end }}{{ if $suppressText }} req-child__title--verbatim{{ end }}"
         style="view-transition-name: req-title-{{ $key }}"
-        >{{ if $suppressText }}{{ partial "text/emphasize-verbs.html" (dict "html" (htmlEscape $displayTitle)) }}{{ else }}{{ $displayTitle }}{{ end }}</h4
+        >{{ if $suppressText }}{{ partial "text/emphasize-verbs.html" (dict "html" ($change.html | default (htmlEscape $displayTitle))) }}{{ else }}{{ $displayTitle }}{{ end }}</h4
       >
       {{ partial "req-pill.html" $node.pill }}
+      {{ with $change.tag }}<span class="req-pill req-pill--change">{{ . }}</span>{{ end }}
     </div>
 
     {{ if or (and $node.text (not $suppressText)) $node.list }}
       {{ $bodyText := cond $suppressText "" $node.text }}
-      {{ partial "req-text.html" (dict "text" $bodyText "class" "req-child__text" "title" $node.title "heading_hidden" (or $heading.hidden $hideChildTitles) "text_format" $textFormat "list" $node.list "transition_key" ($node.text_transition_key | default $key)) }}
+      {{ partial "req-text.html" (dict "text" $bodyText "class" "req-child__text" "title" $node.title "heading_hidden" (or $heading.hidden $hideChildTitles) "text_format" $textFormat "list" $node.list "marked" $change.html "transition_key" ($node.text_transition_key | default $key)) }}
+    {{ end }}
+
+    {{ with $change.before }}
+      <details class="req-before">
+        <summary>{{ $change.before_label }}</summary>
+        <p class="req-child__text">{{ . }}</p>
+      </details>
     {{ end }}
 
     {{ with $node.children }}
