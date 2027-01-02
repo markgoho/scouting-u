@@ -1,19 +1,22 @@
 {{/* req-versions.html
 
   The switch between editions of an award's official requirements, for the
-  top of a requirements page: one link per edition, a link to what changed
+  end of a requirements page: one link per edition, a link to what changed
   between them, and a sentence on who uses which. Plain links, so every
   edition has its own URL and the switch works without JavaScript.
+  req-version-line.html at the top of the page leads here.
 
   Params (dict):
   versions - slice of {label, note, url, active}, latest first    (required)
              note is a short plain-text tag, e.g. "Current"
   compare  - {label, url, active}: the page showing what changed  (optional)
   text     - pre-rendered HTML under the links                    (optional)
-  label    - aria-label, default "Requirements edition"
+  label    - the heading, default "Other versions"
 */}}
-<div class="req-versions" data-pagefind-ignore>
-  <nav class="req-versions__nav" aria-label="{{ .label | default "Requirements edition" }}">
+<section class="req-versions" id="versions" aria-labelledby="versions-title" data-pagefind-ignore>
+  <h2 class="req-versions__title" id="versions-title">{{ .label | default "Other versions" }}</h2>
+  {{ with .text }}<p class="req-versions__text">{{ . | safeHTML }}</p>{{ end }}
+  <nav class="req-versions__nav" aria-labelledby="versions-title">
     <ul class="req-versions__list">
       {{ range .versions }}
         <li><a class="req-versions__link" href="{{ .url }}"{{ if .active }} aria-current="page"{{ end }}>{{ .label }}{{ with .note }} <span class="req-versions__note">{{ . }}</span>{{ end }}</a></li>
@@ -23,5 +26,4 @@
       <a class="req-versions__compare" href="{{ .url }}"{{ if .active }} aria-current="page"{{ end }}>{{ .label }}</a>
     {{ end }}
   </nav>
-  {{ with .text }}<p class="req-versions__text">{{ . | safeHTML }}</p>{{ end }}
-</div>
+</section>

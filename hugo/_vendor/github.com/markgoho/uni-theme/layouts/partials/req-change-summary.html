@@ -1,0 +1,23 @@
+{{- /* req-change-summary.html -- everything a comparison page shows.
+
+  Params (dict): rows, nodes, year, label_breaks; see req-change-nodes.html.
+
+  Returns: dict
+    nodes - node dicts for req-changes.html, without the unchanged ones
+    jump  - items for req-jump.html
+    same  - numbers of the requirements that did not change */ -}}
+{{- $rows := .rows -}}
+{{- $nodes := slice -}}{{- $jump := slice -}}{{- $same := slice -}}
+{{- range $i, $node := partial "req-change-nodes.html" . -}}
+  {{- $row := index $rows $i -}}
+  {{- if or $row.has_change (ne $row.path $row.from) -}}
+    {{- $nodes = $nodes | append $node -}}
+    {{- $heading := partial "text/heading-for.html" (dict "title" $node.title "text" $node.text "path" $node.path "text_format" ($node.text_format | default "markdown")) -}}
+    {{- $label := $node.change.tag | default "Changed" -}}
+    {{- if not (or $heading.hidden $heading.promoted $node.change.tag) }}{{ $label = $heading.display }}{{ end -}}
+    {{- $jump = $jump | append (dict "marker" $node.marker "label" $label "href" (printf "#%s" $node.path)) -}}
+  {{- else -}}
+    {{- $same = $same | append $row.path -}}
+  {{- end -}}
+{{- end -}}
+{{- return dict "nodes" $nodes "jump" $jump "same" $same -}}

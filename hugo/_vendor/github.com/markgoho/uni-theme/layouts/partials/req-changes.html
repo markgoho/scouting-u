@@ -1,23 +1,18 @@
 {{/* req-changes.html
 
-  What changed between two editions of an award's requirements, one card per
-  top-level requirement, in the later edition's order. Removed words are
-  <del>, added words <ins>. The consumer computes the comparison; this only
-  renders it.
+  What changed between two editions of an award's requirements, in the same
+  tiles as the requirements page (req-card.html), then one line for the
+  requirements that read the same.
 
   Params (dict):
-  rows - slice of change rows                                     (required)
-         status   - "same" | "titled" | "changed" | "added" | "removed"
-                    ("titled": the later edition only added a title)
-         id       - id for the card, a jump list's target         (optional)
-         label    - its number now ("4b"), "" when removed
-         from     - its number before, "" when added
-         heading  - replaces "Requirement <number>", for text that has no
-                    number (an official note)                     (optional)
-         url      - link to the requirement in the later edition  (optional)
-         parts    - slice of {op, text}, op "=" | "-" | "+"
-         children - slice of change rows
+  changes - what req-change-summary.html returned                 (required)
+  year    - the earlier edition ("2026")                          (required)
 */}}
-<ol class="req-changes">
-  {{ range .rows }}{{ partial "req-change-item.html" (dict "row" . "depth" 1) }}{{ end }}
+{{ $isWide := false }}
+{{ range .changes.nodes }}{{ if gt (len (string .marker)) 1 }}{{ $isWide = true }}{{ end }}{{ end }}
+<ol class="req-timeline req-changes{{ if $isWide }} req-changes--wide{{ end }}">
+  {{ range .changes.nodes }}{{ partial "req-card.html" (dict "node" .) }}{{ end }}
 </ol>
+{{ with .changes.same }}
+  <p class="req-changes__same">{{ cond (eq (len .) 1) "Requirement" "Requirements" }} {{ delimit . ", " " and " }} did not change.</p>
+{{ end }}

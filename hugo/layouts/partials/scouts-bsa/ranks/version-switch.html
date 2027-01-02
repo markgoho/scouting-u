@@ -1,12 +1,13 @@
-{{/* The switch between editions at the top of a rank's requirements page, its
-  earlier editions and its "what changed" pages (uni-theme's
+{{/* Which edition a rank's requirements page (or an earlier edition's page, or
+  a "what changed" page) shows: one small line for its top with `line`, else
+  the switch for its end (uni-theme's req-version-line.html and
   req-versions.html). Nothing for a rank with one edition.
 
   Who may use which edition: Guide to Advancement 4.0.0.1.
 
   Params (dict): slug, award (the rank Page), edition (the year of the earlier
   edition this page is about, "" on the current one), compare (bool: this is
-  the "what changed" page). */}}
+  the "what changed" page), line (bool). */}}
 {{ $slug := .slug }}
 {{ $edition := .edition | default "" }}
 {{ $compare := .compare | default false }}
@@ -30,14 +31,19 @@
   {{ if index (index hugo.Data "rank-changes" | default dict) $from $slug }}
     {{ $link = dict "label" (printf "What changed since %s" $from) "url" (printf "%s%s/changes/" $requirements $from) "active" $compare }}
   {{ end }}
-  {{ $text := "" }}
-  {{ if $compare }}
-    {{ $text = printf "How the %s requirements differ from the %s ones: <ins>underlined words</ins> are new and <del>crossed-out words</del> are gone." $current $from }}
-  {{ else if $edition }}
-    {{ $until := index $editions $edition $slug }}
-    {{ $text = printf `<strong>These are the earlier, %s requirements.</strong> Only Scouts who started work on this rank before January 1, %s may finish with them. Everyone else uses the <a href="%s">current requirements</a>.` $edition $until.edition.next $requirements }}
+  {{ if $.line }}
+    {{ $label := printf "Viewing %s version" ($edition | default $current) }}
+    {{ $text := "" }}
+    {{ if $compare }}
+      {{ $label = printf "Viewing changes from %s to %s" $from $current }}
+      {{ $text = "<ins>new</ins> <del>removed</del>" }}
+    {{ else if $edition }}
+      {{ $until := index $editions $edition $slug }}
+      {{ $text = printf `For Scouts who started before January 1, %s. <a href="%s">See the %s version</a>` $until.edition.next $requirements $current }}
+    {{ end }}
+    {{ partial "req-version-line.html" (dict "label" $label "text" $text) }}
   {{ else }}
-    {{ $text = printf `Scouts who started work on this rank before January 1, %s may finish with the <a href="%s%s/">%s requirements</a> or switch to these.` $current $requirements $from $from }}
+    {{ $text := printf `Scouts who started work on this rank before January 1, %s may finish with the %s requirements or switch to the %s ones. Everyone else uses the %s ones.` $current $from $current $current }}
+    {{ partial "req-versions.html" (dict "versions" $versions "compare" $link "text" $text) }}
   {{ end }}
-  {{ partial "req-versions.html" (dict "versions" $versions "compare" $link "text" $text) }}
 {{ end }}

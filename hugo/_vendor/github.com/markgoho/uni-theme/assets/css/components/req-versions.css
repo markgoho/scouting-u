@@ -1,11 +1,34 @@
 /* ------------------------------------------------------------------ */
-/* Edition switch (partials/req-versions.html) and the comparison of    */
-/* two editions (partials/req-changes.html)                             */
+/* Editions of the requirements: the line at the top of the page        */
+/* (req-version-line.html), the switch at its end (req-versions.html)   */
+/* and the marks on a comparison (req-changes.html)                     */
 /* ------------------------------------------------------------------ */
+
+.req-version-line {
+  margin-block: 0 var(--space-2xs);
+  color: var(--on-surface-muted);
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
+
+  & a {
+    color: inherit;
+    text-underline-offset: 0.2em;
+  }
+
+  & a:hover {
+    color: var(--accent);
+  }
+}
 
 .req-versions {
   max-inline-size: 78ch;
-  margin-block: 0 var(--space-s);
+  margin-block: var(--space-m) 0;
+}
+
+.req-versions__title {
+  margin: 0;
+  color: var(--accent);
+  font-size: var(--step-1);
 }
 
 .req-versions__nav {
@@ -66,136 +89,69 @@
   line-height: var(--line-height-relaxed);
 }
 
-.req-changes,
-.req-change__children {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.req-changes {
-  display: grid;
-  gap: var(--space-s);
-  max-inline-size: 78ch;
-}
-
-.req-change--top {
-  scroll-margin-top: var(--space-m);
-  padding: var(--space-s);
-  background: var(--surface-raised);
-  border: 1px solid var(--card-border-subtle);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-card);
-}
-
-.req-change__children {
-  display: grid;
-  gap: var(--space-s);
-  margin-block-start: var(--space-s);
-  padding-inline-start: var(--space-s);
-  border-inline-start: 2px solid var(--outline-variant);
-}
-
-.req-change__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2xs);
-}
-
-.req-change__number {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--step-0);
-  font-weight: var(--font-weight-bold);
-  color: var(--on-surface);
-}
-
-h2.req-change__number {
-  font-size: var(--step-1);
-}
-
-.req-change__tag {
-  padding-inline: var(--space-2xs);
-  border-radius: var(--radius-full);
-  background: var(--surface-sunken);
-  color: var(--on-surface);
-  font-size: var(--step--1);
-  font-weight: var(--font-weight-semibold);
-}
-
-.req-change__tag--added {
-  background: var(--accent-container);
-  color: var(--on-accent-container);
-}
-
-.req-change__tag--removed {
-  background: var(--error-container);
-  color: var(--on-error-container);
-}
-
-.req-change__text {
-  margin-block: var(--space-3xs) 0;
-  line-height: var(--line-height-relaxed);
-  overflow-wrap: anywhere;
-}
-
-/* The line under the switch is the key to these two. */
-.req-change__text,
-.req-versions__text {
-  & ins,
-  & del {
-    padding-inline: 0.15em;
-    border-radius: var(--radius-sm);
-    box-decoration-break: clone;
-  }
-
+/* Comparison: the requirements page's own tiles, with the changes marked. */
+:is(.req-changes, .req-version-line) {
   & ins {
+    border-radius: var(--radius-sm);
     background: var(--accent-wash-strong);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.2em;
+    box-decoration-break: clone;
+    color: var(--on-surface);
+    text-decoration: none;
   }
 
   & del {
-    background: color-mix(in oklab, var(--error-container) 60%, transparent);
-    text-decoration: line-through;
+    color: var(--on-surface-muted);
   }
 }
 
-/* Context only: nothing in this requirement's own words changed. */
-.req-change--same > .req-change__text,
-.req-change--titled > .req-change__text {
+.req-child-quiet,
+.req-changes__same {
+  color: var(--on-surface-muted);
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
+}
+
+.req-child-quiet {
+  padding-block: 0.375rem;
+}
+
+.req-changes__same {
+  margin-block: var(--space-s);
+}
+
+/* A removed requirement is there to compare, not to do. */
+.theme-v2 :is(.req-card--removed, .req-child--removed) {
+  & :is(.req-card__node, .req-card__title, .req-card__text, .req-child__marker, .req-child__ring, .req-child__title, .req-child__text) {
+    color: var(--on-surface-muted);
+  }
+}
+
+.req-pill + .req-pill--change {
+  margin-inline-start: 0.375rem;
+}
+
+/* Outlined, so it does not read as one of the requirement's own pills. */
+.theme-v2 .req-pill.req-pill--change {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--outline);
   color: var(--on-surface-muted);
 }
 
-/* Everything under a new or removed requirement is new or removed too, so its
-   children need no tag, and number and text share a line. */
-.req-change--added .req-change--added,
-.req-change--removed .req-change--removed {
-  display: grid;
-  grid-template-columns: min-content 1fr;
-  column-gap: var(--space-2xs);
-  align-items: baseline;
+.theme-v2 .req-before {
+  margin-block-start: 0.375rem;
+  color: var(--on-surface-muted);
 
-  & .req-change__tag {
-    display: none;
+  & summary {
+    inline-size: fit-content;
+    cursor: pointer;
+    font-size: 0.9375rem;
+    line-height: 1.75rem;
   }
 
-  & > .req-change__text {
-    margin: 0;
+  & p {
+    margin-block: 0;
+    padding-inline-start: var(--space-s);
+    border-inline-start: 2px solid var(--outline-variant);
+    color: inherit;
   }
-
-  & > .req-change__children {
-    grid-column: 1 / -1;
-  }
-}
-
-.req-change--added .req-change__children,
-.req-change--removed .req-change__children {
-  gap: var(--space-3xs);
-}
-
-.req-change__number {
-  white-space: nowrap;
 }

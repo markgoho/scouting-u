@@ -1,0 +1,10 @@
+{{/* req-version-line.html
+
+  One small line at the top of a requirements page that says which edition it
+  shows. It links to the switch (req-versions.html) at the page's end.
+
+  Params (dict):
+  label - plain text, e.g. "Viewing 2027 version"                 (required)
+  text  - pre-rendered HTML after it                              (optional)
+*/}}
+<p class="req-version-line" data-pagefind-ignore><a href="#versions">{{ .label }}</a>{{ with .text }} <span>&middot; {{ . | safeHTML }}</span>{{ end }}</p>

@@ -3135,12 +3135,12 @@ html.theme-v2 .search__more:focus-visible {
 /* A list that reaches 10 widens every number column, so "10." keeps
    the same gap before its title as "9." does and the titles still line
    up. */
-.theme-v2 .req-timeline:has(> .req-card:nth-child(10)) > .req-card {
+.theme-v2 .req-timeline:is(:has(> .req-card:nth-child(10)), .req-changes--wide) > .req-card {
   --req-num: 3.125rem;
 }
 
 @container req-main (max-width: 500px) {
-  .theme-v2 .req-timeline:has(> .req-card:nth-child(10)) > .req-card {
+  .theme-v2 .req-timeline:is(:has(> .req-card:nth-child(10)), .req-changes--wide) > .req-card {
     --req-num: 2.875rem;
   }
 }

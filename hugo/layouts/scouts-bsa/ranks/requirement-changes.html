@@ -10,27 +10,15 @@
   {{ $slug := $award.File.ContentBaseName }}
   {{ $year := .Params.edition }}
   {{ $rank := index (index hugo.Data.ranks "scouts-bsa") $slug }}
-  {{ $raw := (index hugo.Data "rank-changes" $year $slug).rows }}
-  {{ $rows := partial "req-change-rows.html" (dict "rows" $raw "url" ($award.GetPage "requirements").RelPermalink) }}
-
-  {{/* Requirements that read the same go in one line at the end, unless only
-    their number changed. */}}
-  {{ $changed := slice }}
-  {{ $same := slice }}
-  {{ $jump := slice }}
-  {{ range $i, $row := $rows }}
-    {{ $hasChange := (index $raw $i).has_change }}
-    {{ if or $hasChange (ne $row.label $row.from) }}
-      {{ $changed = $changed | append $row }}
-      {{ $what := "Changed" }}
-      {{ if eq $row.status "added" }}{{ $what = "New" }}
-      {{ else if eq $row.status "removed" }}{{ $what = "Removed" }}
-      {{ else if not $hasChange }}{{ $what = printf "Was %s" $row.from }}{{ end }}
-      {{ $jump = $jump | append (dict "marker" ($row.label | default $row.from) "label" $what "href" (printf "#%s" $row.id)) }}
-    {{ else }}
-      {{ $same = $same | append $row.label }}
-    {{ end }}
+  {{ $guide := $award.GetPage "guide" }}
+  {{ $nodes := slice }}
+  {{ range $rank.requirements }}
+    {{ $nodes = $nodes | append (partial "scouts-bsa/ranks/requirement-node.html" (dict "req" . "depth" 1 "rank_title" $rank.title "guide" $guide)) }}
   {{ end }}
+  {{ $summary := partial "req-change-summary.html" (dict
+    "rows" (index hugo.Data "rank-changes" $year $slug).rows
+    "nodes" $nodes
+    "year" $year) }}
 
   {{ partial "page-head.html" (dict
     "page" .
@@ -41,14 +29,13 @@
   ) }}
 
   <div class="req-page">
-    {{ partial "req-jump.html" (dict "items" $jump "label" "Jump to a change") }}
+    {{ partial "req-jump.html" (dict "items" $summary.jump "label" "Jump to a change") }}
 
     <div class="req-main">
+      {{ partial "scouts-bsa/ranks/version-switch.html" (dict "slug" $slug "award" $award "edition" $year "compare" true "line" true) }}
+      <h2 class="req-main__heading">What changed</h2>
+      {{ partial "req-changes.html" (dict "changes" $summary "year" $year) }}
       {{ partial "scouts-bsa/ranks/version-switch.html" (dict "slug" $slug "award" $award "edition" $year "compare" true) }}
-      {{ partial "req-changes.html" (dict "rows" $changed) }}
-      {{ with $same }}
-        <p class="req-versions__text">{{ cond (eq (len .) 1) "Requirement" "Requirements" }} {{ delimit . ", " " and " }} ask for the same as in {{ $year }}.</p>
-      {{ end }}
     </div>
   </div>
 {{ end }}

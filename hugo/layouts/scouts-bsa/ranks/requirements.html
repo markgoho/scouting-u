@@ -46,7 +46,7 @@
     {{ partial "req-jump.html" (dict "items" $jump "meta" $railMeta) }}
 
     <div class="req-main">
-      {{ partial "scouts-bsa/ranks/version-switch.html" (dict "slug" $award.File.ContentBaseName "award" $award "edition" $edition) }}
+      {{ partial "scouts-bsa/ranks/version-switch.html" (dict "slug" $award.File.ContentBaseName "award" $award "edition" $edition "line" true) }}
       {{ partial "req-key.html" (dict "brief" true) }}
       {{ with $rank.header }}<p class="req-page-note">{{ . | safeHTML }}</p>{{ end }}
 
@@ -75,6 +75,7 @@
         {{ $footnotes = $footnotes | append (dict "marker" .marker "text" .text "text_format" "html") }}
       {{ end }}
       {{ partial "req-footnotes.html" (dict "footnotes" $footnotes) }}
+      {{ partial "scouts-bsa/ranks/version-switch.html" (dict "slug" $award.File.ContentBaseName "award" $award "edition" $edition) }}
     </div>
   </div>
 

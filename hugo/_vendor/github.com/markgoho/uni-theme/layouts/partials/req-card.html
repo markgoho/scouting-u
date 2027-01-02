@@ -24,8 +24,11 @@
          node.list, if set, renders even when node.text alone would have
          promoted into the heading -- req-text.html still gets called,
          with an empty text so only the list shows in the body.
+         node.change, on a comparison page only, comes from
+         req-change-nodes.html.
 */}}
 {{ $node := .node }}
+{{ $change := $node.change | default dict }}
 {{ $key := partial "text/transition-key.html" (dict "path" $node.path) }}
 
 {{ $textFormat := $node.text_format | default "markdown" }}
@@ -37,7 +40,7 @@
 {{ if $heading.promoted }}{{ $titleClasses = printf "%s req-card__title--verbatim" $titleClasses }}{{ end }}
 
 <li
-  class="req-card"
+  class="req-card{{ with $change.status }} req-card--{{ . }}{{ end }}"
   tabindex="-1"
   data-anchor="{{ $node.path }}"
   data-content-name="{{ $node.content_name }}"
@@ -57,15 +60,23 @@
             id="{{ $node.path }}"
             class="{{ $titleClasses }}"
             style="view-transition-name: req-title-{{ $key }}"
-            >{{ if $heading.promoted }}{{ partial "text/emphasize-verbs.html" (dict "html" (htmlEscape $displayTitle)) }}{{ else }}{{ $displayTitle }}{{ end }}</h3>
+            >{{ if $heading.promoted }}{{ partial "text/emphasize-verbs.html" (dict "html" ($change.html | default (htmlEscape $displayTitle))) }}{{ else }}{{ $displayTitle }}{{ end }}</h3>
           {{ partial "req-pill.html" $node.pill }}
+          {{ with $change.tag }}<span class="req-pill req-pill--change">{{ . }}</span>{{ end }}
         </div>
       </div>
     </div>
 
     {{ if or (and $node.text (not $heading.promoted)) $node.list }}
       {{ $bodyText := cond $heading.promoted "" $node.text }}
-      {{ partial "req-text.html" (dict "text" $bodyText "class" "req-card__text" "title" $node.title "heading_hidden" $heading.hidden "text_format" $textFormat "list" $node.list "transition_key" ($node.text_transition_key | default $key)) }}
+      {{ partial "req-text.html" (dict "text" $bodyText "class" "req-card__text" "title" $node.title "heading_hidden" $heading.hidden "text_format" $textFormat "list" $node.list "marked" $change.html "transition_key" ($node.text_transition_key | default $key)) }}
+    {{ end }}
+
+    {{ with $change.before }}
+      <details class="req-before">
+        <summary>{{ $change.before_label }}</summary>
+        <p class="req-card__text">{{ . }}</p>
+      </details>
     {{ end }}
 
     {{ with $node.children }}

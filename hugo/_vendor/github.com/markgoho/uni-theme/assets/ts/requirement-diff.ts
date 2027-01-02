@@ -24,6 +24,8 @@ export type ChangeRow = {
   path?: string;
   /** Path in the earlier edition; absent when added. */
   from?: string;
+  /** The earlier edition's whole text, when the words changed. */
+  before?: string;
   parts: DiffPart[];
   children: ChangeRow[];
 };
@@ -48,8 +50,21 @@ export function plainText(text: string): string {
     .trim();
 }
 
-const wordKey = (word: string): string =>
-  word.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "") || word;
+/** "4" and "four" ask for the same thing. */
+const NUMBER_WORDS = new Map(
+  "zero one two three four five six seven eight nine ten eleven twelve"
+    .split(" ")
+    .map((word, number) => [word, String(number)]),
+);
+
+const wordKey = (word: string): string => {
+  const key = word.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+  return NUMBER_WORDS.get(key) ?? (key || word);
+};
+
+/** "land managing" and "land-managing" are equal. */
+const joinedKey = (words: string[]): string =>
+  words.join("").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
 
 const keys = (text: string): string[] =>
   plainText(text).split(" ").filter(Boolean).map(wordKey);
@@ -139,7 +154,18 @@ function parts(words: DiffPart[]): DiffPart[] {
   const out: DiffPart[] = [];
   let removed: string[] = [];
   let added: string[] = [];
+  const keep = (text: string): void => {
+    const last = out.at(-1);
+    if (last?.op === "=") last.text += ` ${text}`;
+    else out.push({ op: "=", text });
+  };
   const flush = (): void => {
+    if (removed.length > 0 && joinedKey(removed) === joinedKey(added)) {
+      keep(added.join(" "));
+      removed = [];
+      added = [];
+      return;
+    }
     if (removed.length > 0) out.push({ op: "-", text: removed.join(" ") });
     if (added.length > 0) out.push({ op: "+", text: added.join(" ") });
     removed = [];
@@ -150,9 +176,7 @@ function parts(words: DiffPart[]): DiffPart[] {
     else if (op === "+") added.push(text);
     else {
       flush();
-      const last = out.at(-1);
-      if (last?.op === "=") last.text += ` ${text}`;
-      else out.push({ op, text });
+      keep(text);
     }
   }
   flush();
@@ -287,6 +311,9 @@ export function compareRequirements(
         status: old ? wordingStatus(diff) : "added",
         path: now.path,
         ...(old ? { from: old.path } : {}),
+        ...(old && wordingStatus(diff) === "changed"
+          ? { before: plainText(old.text) }
+          : {}),
         parts: diff,
         children: laterRows(now.children, old?.children ?? []),
       };

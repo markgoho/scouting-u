@@ -1,0 +1,146 @@
+{{- /* req-change-nodes.html -- the node dicts (req-card.html) of a page that
+  compares two editions of an award's requirements, so it reads like the
+  requirements page with the changes marked on it.
+
+  Takes the later edition's own nodes, keeps those with a change, and gives
+  each a `change` dict:
+    status       - "changed" | "added" | "removed" | ""
+    tag          - "New", "Removed", "Was 4b", "Renamed" (only its
+                   label differs), "Rewritten"; "" for none
+    html         - the text with <ins> and <del>; "" to show the node's text
+    before       - the earlier wording in full, when marks alone don't show it
+    before_label - what that is ("2026 wording")
+  A run of subrequirements that did not change becomes one {quiet} node.
+
+  Params (dict):
+  rows        - ts/requirement-diff.ts's toPageRows
+  nodes       - the later edition's node dicts
+  year        - the earlier edition ("2026")
+  label_breaks - regex of labels that start a new paragraph      (optional)
+  The rest is for its own recursion: depth, variant, under, parent_from.
+
+  Returns: slice of node dicts, one per row. */ -}}
+{{- $ := . -}}
+{{- $depth := .depth | default 1 -}}
+{{- $variant := .variant | default "rail" -}}
+{{- $under := .under | default "" -}}
+{{- $rows := .rows -}}
+{{- $out := slice -}}
+
+{{- /* A checklist of tiny new items (Camping 9a's "Night 1" to "Night 20")
+  reads as one line. */ -}}
+{{- $added := where $rows "status" "added" -}}
+{{- if and (gt $depth 1) (gt (len $rows) 5) (eq (len $added) (len $rows)) -}}
+  {{- $length := 0 -}}
+  {{- range $rows }}{{ $length = add $length (len (index .parts 0).text) }}{{ end -}}
+  {{- if le $length (mul 12 (len $rows)) -}}
+    {{- $out = slice (dict "quiet" (printf "New checklist: %s to %s" (index (index $rows 0).parts 0).text (index (index (last 1 $rows) 0).parts 0).text)) -}}
+    {{- $rows = slice -}}
+  {{- end -}}
+{{- end -}}
+
+{{- range $row := $rows -}}
+  {{- $path := .path | default "" -}}
+  {{- $from := .from | default "" -}}
+  {{- $segment := index (last 1 (split ($path | default $from) ".")) 0 -}}
+  {{- if and (gt $depth 1) (not .has_change) (eq (index .parts 0).text "Unchanged.") -}}
+    {{- $line := $segment -}}
+    {{- with .through }}{{ $line = printf "%s to %s" $line (index (last 1 (split .path ".")) 0) }}{{ end -}}
+    {{- $out = $out | append (dict "quiet" (printf "%s: no change" $line)) -}}
+    {{- continue -}}
+  {{- end -}}
+
+  {{- $node := dict -}}
+  {{- if eq .status "removed" -}}
+    {{- $marker := $segment -}}
+    {{- if and (gt $depth 1) (ne $variant "options") (le (len $segment) 4) }}{{ $marker = printf "%s." $segment }}{{ end -}}
+    {{- $node = dict "path" (printf "was-%s" $from) "marker" $marker "title" "" "text" (index .parts 0).text "content_name" "" "ring" (le (len $segment) 4) -}}
+  {{- else -}}
+    {{- range $.nodes }}{{ if eq .path $path }}{{ $node = . }}{{ end }}{{ end -}}
+  {{- end -}}
+
+  {{- $tag := "" -}}
+  {{- if eq .status "added" -}}
+    {{- if ne $under "added" }}{{ $tag = "New" }}{{ end -}}
+  {{- else if eq .status "removed" -}}
+    {{- if ne $under "removed" }}{{ $tag = "Removed" }}{{ end -}}
+  {{- else if and (ne $path $from) (ne $from (printf "%s.%s" $.parent_from $segment)) -}}
+    {{- $tag = printf "Was %s" (partial "text/requirement-number.html" $from) -}}
+  {{- end -}}
+
+  {{- $html := "" -}}
+  {{- $before := "" -}}
+  {{- $list := $node.list -}}
+  {{- if eq .status "changed" -}}
+    {{- $removedCount := 0 -}}{{- $addedCount := 0 -}}{{- $keptCount := 0 -}}
+    {{- range .parts -}}
+      {{- $n := len (split .text " ") -}}
+      {{- if eq .op "-" }}{{ $removedCount = add $removedCount $n }}
+      {{- else if eq .op "+" }}{{ $addedCount = add $addedCount $n }}
+      {{- else }}{{ $keptCount = add $keptCount $n }}{{ end -}}
+    {{- end -}}
+    {{- /* A few crossed-out words read in place. More than that hides the
+      sentence, so the earlier wording goes under it. */ -}}
+    {{- $isInline := le $removedCount 8 -}}
+    {{- if not $isInline }}{{ $before = .before }}{{ end -}}
+
+    {{- /* When most of it is new, marking it all says nothing. */ -}}
+    {{- if le (mul 10 $addedCount) (mul 6 (add $addedCount $keptCount)) -}}
+      {{- /* req-text.html leaves out a label that the heading shows. */ -}}
+      {{- $skip := 0 -}}
+      {{- $hasLabel := false -}}
+      {{- if not (and (gt $depth 1) site.Params.theme.hideReqChildTitles) -}}
+        {{- $format := $node.text_format | default "markdown" -}}
+        {{- with (partial "text/lead-strip.html" (dict "text" $node.text "title" $node.title "text_format" $format)).lead -}}
+          {{- $skip = len (split (partial "text/plain-text.html" (dict "text" . "text_format" $format)) " ") -}}
+          {{- $hasLabel = true -}}
+        {{- end -}}
+      {{- end -}}
+      {{- range .parts -}}
+        {{- $text := .text -}}
+        {{- if eq .op "-" -}}
+          {{- /* The earlier label, or its end, is not part of the body. */ -}}
+          {{- if and $hasLabel (not $html) (or (gt $skip 0) (findRE `[.!?:]$` $text)) }}{{ continue }}{{ end -}}
+          {{- if $isInline }}{{ $html = printf "%s <del>%s</del>" $html (partial "text/typeset.html" $text) }}{{ end -}}
+          {{- continue -}}
+        {{- end -}}
+        {{- if gt $skip 0 -}}
+          {{- $words := split $text " " -}}
+          {{- $drop := math.Min $skip (len $words) | int -}}
+          {{- $text = delimit (after $drop $words) " " -}}
+          {{- $skip = sub $skip $drop -}}
+        {{- end -}}
+        {{- if $text -}}
+          {{- $text = partial "text/typeset.html" $text -}}
+          {{- with $.label_breaks }}{{ $text = replaceRE (printf `(^| )(%s):` .) "<br><br><strong>$2:</strong>" $text }}{{ end -}}
+          {{- $html = printf (cond (eq .op "+") "%s <ins>%s</ins>" "%s %s") $html $text -}}
+        {{- end -}}
+      {{- end -}}
+      {{- $html = strings.TrimSpace $html -}}
+      {{- if not (or $before $tag (findRE `<(ins|del)>` $html)) }}{{ $tag = "Renamed" }}{{ end -}}
+      {{- $list = false -}}{{- /* its items are in the compared text */ -}}
+    {{- else -}}
+      {{- $before = .before -}}
+      {{- if not $tag }}{{ $tag = "Rewritten" }}{{ end -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- $children := partial "req-change-nodes.html" (dict
+    "rows" .children
+    "nodes" ($node.children | default slice)
+    "year" $.year
+    "label_breaks" $.label_breaks
+    "depth" (add $depth 1)
+    "variant" ($node.variant | default "rail")
+    "under" (cond (in (slice "added" "removed") .status) .status "")
+    "parent_from" $from) -}}
+  {{- $status := cond (in (slice "changed" "added" "removed") .status) .status "" -}}
+  {{- $out = $out | append (merge $node (dict
+    "children" $children
+    "list" $list
+    "pill" (cond (eq .status "removed") false $node.pill)
+    "guide_href" ""
+    "transition_num" false
+    "change" (dict "status" $status "tag" $tag "html" $html "before" $before "before_label" (printf "%s wording" $.year)))) -}}
+{{- end -}}
+{{- return $out -}}

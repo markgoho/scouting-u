@@ -45,6 +45,9 @@
   transition_key - (optional) this element's view-transition-name key
           (see text/transition-key.html), for a landing-page preview
           snippet to morph into this element instead of cross-fading
+  marked - (optional) HTML shown instead of `text`, its leading label
+          already gone: the same words with what changed marked
+          (req-change-nodes.html)
   list  - (optional) {type: "ul"|"ol", items: [string, ...]}. Renders as
           a real list after the prose above, inside this SAME element --
           not a sibling -- so it stays inside deep-link.ts's
@@ -86,4 +89,4 @@
   class="{{ $class }}"
   {{ with $stripped }}data-lead="{{ partial "text/plain-text.html" (dict "text" . "text_format" $textFormat) }}"{{ end }}
   {{ with $transitionKey }}style="view-transition-name: req-text-{{ . }}"{{ end }}
-  >{{ partial "text/emphasize-verbs.html" (dict "html" (partial "text/render.html" (dict "text" $text "text_format" $textFormat))) }}{{ with $list }}{{ if eq .type "ol" }}<ol class="req-text-list">{{ range .items }}<li>{{ . }}</li>{{ end }}</ol>{{ else }}<ul class="req-text-list">{{ range .items }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}{{ end }}</div>
+  >{{ partial "text/emphasize-verbs.html" (dict "html" (.marked | default (partial "text/render.html" (dict "text" $text "text_format" $textFormat)))) }}{{ with $list }}{{ if eq .type "ol" }}<ol class="req-text-list">{{ range .items }}<li>{{ . }}</li>{{ end }}</ol>{{ else }}<ul class="req-text-list">{{ range .items }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}{{ end }}</div>

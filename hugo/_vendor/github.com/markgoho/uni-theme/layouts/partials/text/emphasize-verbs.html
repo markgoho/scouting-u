@@ -72,7 +72,8 @@
 {{ $P = delimit $P "|" }}
 {{ $p = delimit $p "|" }}
 
-{{ $start := `(^|<(?:p|li)>|[.!?:;](?:&#?[a-z0-9]+;|["'”’)])?\s+)` }}
+{{/* A comparison page marks words with <ins> and <del>. */}}
+{{ $start := `((?:^|<(?:p|li)>|[.!?:;](?:&#?[a-z0-9]+;|["'”’)])?(?:</(?:ins|del)>)?\s+)(?:<ins>)?)` }}
 {{/* A lead-in clause runs to its first comma; it may hold an entity
   ("counselor&rsquo;s approval,") and be followed by a parenthetical
   ("Working in a group, (or individually ...) build"). */}}

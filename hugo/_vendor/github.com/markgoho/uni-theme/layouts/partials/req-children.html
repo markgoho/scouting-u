@@ -30,6 +30,8 @@
 {{ if $children }}
   <ol class="req-children req-children--{{ $variant }}">
     {{ range $children }}
+      {{/* Comparison pages: one line for siblings that did not change. */}}
+      {{ with .quiet }}<li class="req-child-quiet">{{ . }}</li>{{ continue }}{{ end }}
       {{ partial "req-child-item.html" (dict "node" . "variant" $variant) }}
     {{ end }}
   </ol>

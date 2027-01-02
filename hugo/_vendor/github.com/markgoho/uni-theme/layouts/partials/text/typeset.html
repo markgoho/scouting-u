@@ -1,0 +1,7 @@
+{{- /* text/typeset.html -- escapes plain text and curls its quotes, as
+  markdownify does. Params: the text. Returns: HTML string. */ -}}
+{{- $html := htmlEscape . -}}
+{{- $html = replaceRE `(^|[\s(])&#34;` "$1“" $html -}}
+{{- $html = replace $html "&#34;" "”" -}}
+{{- $html = replaceRE `(^|[\s(])&#39;` "$1‘" $html -}}
+{{- return replace $html "&#39;" "’" -}}
