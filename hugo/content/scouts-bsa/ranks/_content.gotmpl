@@ -5,6 +5,10 @@
 {{ range $year, $ranks := index hugo.Data "rank-editions" | default dict }}
   {{ range $slug, $rank := $ranks }}
     {{ $requirements := printf "/scouts-bsa/ranks/%s/requirements/" $slug }}
+    {{ $description := printf "The %s requirements for the %s rank, for Scouts who started work on it before January 1, %s." $year $rank.title $rank.edition.next }}
+    {{ with $rank.edition.until }}{{/* changed during a year, not on January 1 */}}
+      {{ $description = printf "The %s rank requirements as they were until %s." $rank.title . }}
+    {{ end }}
     {{/* The current requirements are the page for search engines to show. */}}
     {{ $.AddPage (dict
       "path" (printf "%s/requirements-%s" $slug $year)
@@ -14,7 +18,7 @@
       "outputs" (slice "html")
       "params" (dict
         "edition" $year
-        "description" (printf "The %s requirements for the %s rank, for Scouts who started work on it before January 1, %s." $year $rank.title $rank.edition.next)
+        "description" $description
         "canonical_override" $requirements)
       "sitemap" (dict "disable" true)) }}
     {{ if index $changes $year $slug }}

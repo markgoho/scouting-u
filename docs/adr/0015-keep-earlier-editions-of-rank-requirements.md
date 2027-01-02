@@ -9,4 +9,6 @@ Mark's ruling (2027-01-01): show earlier requirement text and what changed, and 
 - `bun run build:changes` compares the editions before every build; its output is not committed. The comparison, the switch and the change cards are uni-theme's, shared with mbu (ADR 0010).
 - An earlier edition's canonical URL is the current page. It is not in the sitemap or the site search.
 
-No rank has an earlier edition yet: the 2027 changes are announced, but Scouting America has not published their text. Which source the current text follows when the API and the published documents differ is a separate question (#137).
+- A change made during a year has `edition.until` (the last day of the earlier text) and `edition.rule` (who may still use it) in its data, written by hand. The pages show those instead of the January 1 wording.
+
+Eagle has a 2025 edition: requirement 3 listed 14 required merit badges until February 26, 2026, and 13 since. Its text is the API's version 73 (`/ranks/7/requirements?versionId=73`), which still serves earlier versions. The 2027 changes to Second Class 2e, First Class 2a and Eagle 2 are announced, but Scouting America has not published their text. Which source the current text follows when the API and the published documents differ is a separate question (#137).
