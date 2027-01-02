@@ -582,7 +582,7 @@ html:not([data-js]) .req-card:has(.req-child:focus-within) > .req-card__panel {
 .req-card__title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: var(--step-2);
+  font-size: var(--req-title-size);
   color: var(--on-surface);
 }
 
@@ -960,7 +960,7 @@ html:not([data-js]) .req-child:has(.req-child:focus-within) {
 .req-child__title {
   min-width: 0;
   margin: 0;
-  font-size: var(--step-0);
+  font-size: var(--req-title-size);
   font-weight: 700;
   color: var(--on-surface);
 }
@@ -1001,6 +1001,16 @@ html:not([data-js]) .req-child:has(.req-child:focus-within) {
   gap: var(--space-xs);
 }
 
+/* The heading's font size lives on its row, because the pill beside it
+   needs the size too (see its vertical-align below). */
+.req-card__title-row {
+  --req-title-size: var(--step-2);
+}
+
+.req-child__title-row {
+  --req-title-size: var(--step-0);
+}
+
 /* A child whose heading is visually hidden (text/heading-for.html: a
    long text with no title) has nothing visible in its title row but the
    pill, which then sat alone on a line above the text. Dissolve the row
@@ -1031,8 +1041,13 @@ html:not([data-js]) .req-child:has(.req-child:focus-within) {
      stays behind on the heading's line, so the pill starts flush.
    - font-size and line-height 0 take the row's own strut out of the
      line box. The heading and the pill set their own.
-   - Both sit on the text baseline, so the row's baseline is the
-     heading's: the "a." or "1." beside it lines up with the title. */
+   - The heading sits on the row's baseline, so the "a." or "1." beside
+     it lines up with the title.
+   - The pill is centered on the heading's capitals. On a shared baseline
+     its smaller text and its padding hung low beside a large heading.
+     Figtree's capitals are 0.7em tall, so lifting the pill by half the
+     difference in cap height puts the two centers level. `middle` can't
+     do it: it measures from the row's own font, which is 0 here. */
 .req-card__title-row:has(> .req-pill):not(:has(> .visually-hidden)),
 .req-child__title-row:has(> .req-pill):not(:has(> .visually-hidden)) {
   display: block;
@@ -1045,7 +1060,7 @@ html:not([data-js]) .req-child:has(.req-child:focus-within) {
   }
 
   & > .req-pill {
-    vertical-align: baseline;
+    vertical-align: calc((var(--req-title-size) - 1em) * 0.35);
   }
 }
 
